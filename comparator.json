@@ -1,0 +1,8 @@
+{
+  "challenge_module": "Challenge",
+  "solution_module": "DehnSPF.Main",
+  "theorem_names": ["DehnSPF.hasPolynomialDehnFunction", "DehnSPF.theoremB",
+    "DehnSPF.HasPolynomialDehnFunction.presentation"],
+  "definition_names": [],
+  "permitted_axioms": ["propext", "Quot.sound", "Classical.choice"]
+}
