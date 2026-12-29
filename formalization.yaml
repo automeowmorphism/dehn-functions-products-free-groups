@@ -1,0 +1,219 @@
+# yaml-language-server: $schema=https://raw.githubusercontent.com/mathlib-initiative/formalization.yaml/main/schema/formalization.schema.json
+version: "v0.4"
+
+project:
+  name: "Finitely presented subgroups of direct products of free groups have polynomially bounded Dehn functions"
+  description: >-
+    A Lean 4 proof that every finitely presented subgroup of a direct product of finitely many free groups, of any rank, has
+    polynomially bounded Dehn function. This is Bridson's conjecture on Dehn functions, as stated in Conjecture 1.1 of Ascari,
+    Bertolotti, Italiano, Llosa Isenrich and Migliorini (arXiv:2406.19860). Dison (arXiv:0810.4060) proved it for the
+    finitely presented subgroups of type F_(n-1) in a product of n free groups, and so for at most three factors, and the five
+    authors above proved a uniform bound of degree 9 for these subgroups. We found no earlier proof of the
+    general case, but could not search everywhere. The polynomial may depend on the subgroup, and no bound on its degree is
+    given. Two related statements are proved too. A finitely generated subgroup of a finite product of free groups whose image in each pair of distinct
+    factors has finite index is finitely presented and has polynomially bounded Dehn function. And if one finite presentation of
+    a group has a polynomially bounded Dehn function, then so does every presentation of it with finitely many generators. The
+    proof was written by AI systems and is checked by Lean. It has not been peer reviewed.
+  authors:
+    - "Hang Lu Su"
+  license: "Apache-2.0"
+  responsible_maintainers:
+    - "Hang Lu Su"
+
+classification:
+  arxiv: ["math.GR"]
+  msc2020: ["20F65", "20E05", "20E07", "20F05"]
+
+sources:
+  - title: "Finitely presented subgroups of direct products of free groups have polynomially bounded Dehn functions: the result first presented here"
+    id: "hexagon:2612.11063v1"
+    type: "original-proof"
+    location: "paper.pdf in this repository, and https://hexagonmath.org/2612.11063v1"
+    relationship: "other"
+    note: >-
+      The paper gives the informal proof. It was written from the Lean proof by an AI system and has not been peer reviewed.
+      We found no earlier proof of the full statement. Novelty has been checked only by literature searches run by AI systems,
+      in arXiv, Hexagon, Zenodo, zbMATH, GitHub and on the web, but not in MathSciNet or Google Scholar.
+  - title: "Dehn functions of subgroups of products of free groups. Part I: Uniform upper bounds"
+    authors:
+      - "D. Ascari"
+      - "F. Bertolotti"
+      - "G. Italiano"
+      - "C. Llosa Isenrich"
+      - "M. Migliorini"
+    id: "arXiv:2406.19860v2"
+    type: "paper"
+    location: "Conjecture 1.1, Theorems B and C"
+    relationship: "background"
+    note: >-
+      Source of the statement, which it attributes to Bridson. It proves the uniform bound N^9 for the finitely presented
+      subgroups of type F_(n-1) in a product of n free groups. Its Theorem B says that the conjecture is equivalent to the same
+      statement for all finitely presented residually free groups. That theorem is not formalized here.
+    author_endorsement: "not-contacted"
+  - title: "Isoperimetric functions for subdirect products and Bestvina-Brady groups"
+    authors:
+      - "W. Dison"
+    id: "arXiv:0810.4060"
+    type: "other"
+    location: "PhD thesis, Imperial College London, 2008, Question 1, Theorem B and Corollary C"
+    relationship: "background"
+    note: >-
+      Asks the question for free groups, and proves polynomial bounds for the finitely presented subgroups of type F_(n-1) in a
+      product of n free groups.
+    author_endorsement: "not-contacted"
+  - title: "Subgroups of direct products of limit groups"
+    authors:
+      - "M. R. Bridson"
+      - "J. Howie"
+      - "C. F. Miller III"
+      - "H. Short"
+    id: "arXiv:0704.3935"
+    type: "paper"
+    location: "Annals of Mathematics (2) 170 (2009), no. 3, 1447-1467, p. 1450"
+    relationship: "background"
+    note: "Raises the question whether finitely presented subdirect products of limit groups satisfy a polynomial isoperimetric inequality."
+    author_endorsement: "not-contacted"
+  - title: "On the finite presentation of subdirect products and the nature of residually free groups"
+    authors:
+      - "M. R. Bridson"
+      - "J. Howie"
+      - "C. F. Miller III"
+      - "H. Short"
+    id: "arXiv:1205.6175"
+    type: "paper"
+    location: "American Journal of Mathematics 135 (2013), no. 4, 891-933, Theorems A and D"
+    relationship: "background"
+    note: >-
+      Relates finite presentability of these subgroups to their images in pairs of factors. The special cases needed here are
+      proved in Lean, not assumed.
+    author_endorsement: "not-contacted"
+  - title: "Dehn functions of subgroups of products of free groups. Part II: Precise computations"
+    authors:
+      - "D. Ascari"
+      - "F. Bertolotti"
+      - "G. Italiano"
+      - "C. Llosa Isenrich"
+      - "M. Migliorini"
+    id: "arXiv:2502.03180"
+    type: "paper"
+    relationship: "background"
+    note: "Precise Dehn functions and better bounds for some of these subgroups."
+    author_endorsement: "not-contacted"
+  - title: "Residually free groups do not admit a uniform polynomial isoperimetric function"
+    authors:
+      - "C. Llosa Isenrich"
+      - "R. Tessera"
+    id: "arXiv:1810.00903"
+    type: "paper"
+    location: "Proceedings of the American Mathematical Society 148 (2020), no. 10, 4203-4212"
+    relationship: "background"
+    note: "Shows that no single polynomial works for all of these subgroups."
+    author_endorsement: "not-contacted"
+  - title: "Structure and finiteness properties of subdirect products of groups"
+    authors:
+      - "M. R. Bridson"
+      - "C. F. Miller III"
+    id: "arXiv:0708.4331"
+    type: "paper"
+    location: "Proceedings of the London Mathematical Society (3) 98 (2009), no. 3, 631-651; Theorems 4.4 and 4.7 of the arXiv version"
+    relationship: "background"
+    note: >-
+      The proof that a finitely presented full subdirect product has image of finite index in each pair of factors follows the
+      argument in the proof of Theorem 4.7. It is proved in Lean, not assumed.
+    author_endorsement: "not-contacted"
+  - title: "Subgroups of direct products with a free group"
+    authors:
+      - "C. F. Miller III"
+    id: "doi:10.1093/qjmath/53.4.503"
+    type: "paper"
+    location: "Quarterly Journal of Mathematics 53 (2002), no. 4, 503-506"
+    relationship: "background"
+    note: >-
+      Source of the theorem on finitely generated kernels that this argument uses, which we know from Theorem 4.4 of Bridson
+      and Miller. Lean has its own proof of it.
+    author_endorsement: "not-contacted"
+  - title: "Some isoperimetric inequalities for kernels of free extensions"
+    authors:
+      - "S. M. Gersten"
+      - "H. Short"
+    id: "doi:10.1023/A:1019659912872"
+    type: "paper"
+    location: "Geometriae Dedicata 92 (2002), 63-72"
+    relationship: "background"
+    note: "The method of pushing fillings into a subgroup goes back to this paper."
+    author_endorsement: "not-contacted"
+  - title: "Pushing fillings in right-angled Artin groups"
+    authors:
+      - "A. Abrams"
+      - "N. Brady"
+      - "P. Dani"
+      - "M. Duchin"
+      - "R. Young"
+    id: "arXiv:1004.4253"
+    type: "paper"
+    location: "Journal of the London Mathematical Society (2) 87 (2013), no. 3, 663-688"
+    relationship: "background"
+    note: "Named and developed the method of pushing fillings into a subgroup, which the proof uses."
+    author_endorsement: "not-contacted"
+
+status:
+  scope: >-
+    The full statement, for finitely many free groups of any rank, with no extra hypothesis. Not covered: any bound on the degree of
+    the polynomial, and the version for residually free groups. Challenge.lean only states the theorems, with three sorrys that
+    the count below leaves out.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: ["propext", "Classical.choice", "Quot.sound"]
+
+automation:
+  methods:
+    - method: "autonomous"
+      models: ["Claude Opus 5.6", "GPT-6.3 Astra", "Claude Haiku 5.5"]
+      framework: "Claude Code and Codex"
+      tool_setup: >-
+        GPT-6.3 Astra found the main argument and wrote the first version of the formal statements. Claude Opus 5.6 revised the
+        statements, found the version of the algebraic half that is used, and wrote the Lean proof and the paper. It
+        also searched the literature, where Claude Haiku 5.5 read some of the web pages. The last section of the paper has the
+        details. Lean 4.37.0, mathlib and Tau Ceti.
+      cost:
+        wall_time: "not tracked"
+        spend_usd: "not tracked"
+  spend_usd: "not tracked"
+  notes: >-
+    A person set the goal and the rules for the work, decided to publish it, and compared the Lean statement with
+    the theorem in the paper. That person understands some parts of the proof, but no person has checked all of it.
+
+fidelity:
+  divergences: >-
+    The source says "a direct product of free groups". As in that paper, the product has finitely many factors, and Lean
+    indexes them by Fin n, where n may be 0. The free groups are any groups with mathlib's IsFreeGroup, of any rank. FillsWithin P w k says that w
+    is a product of at most k conjugates of relators or their inverses. HasPolynomialDehnFunction asks for one finite presentation and natural
+    numbers C and d such that every trivial word w has area at most C|w|^d + C, where |w| is the length of the reduced word. The third
+    theorem shows that every other presentation of the group with finitely many generators then has a bound of this form too,
+    possibly with other C and d.
+
+review:
+  status: "agent-reviewed"
+  reviewers:
+    - "GPT-6.3 Astra"
+  notes: >-
+    Separate runs of GPT-6.3 Astra reviewed the proofs on paper, audited the formal statements and their relation to the
+    conjecture, looked for gaps between Lean and the paper, and compared the paper with the Lean proof. The same model found
+    the main argument and wrote the first version of the formal statements, in other sessions. Not peer reviewed.
+
+alignment:
+  statements:
+    - source: "arXiv:2406.19860v2, Conjecture 1.1; paper.pdf, Theorem A"
+      lean: "DehnSPF.hasPolynomialDehnFunction"
+      module: "DehnSPF.Main"
+      status: "proved"
+    - source: "paper.pdf, Theorem B (finite index in each pair of factors)"
+      lean: "DehnSPF.theoremB"
+      module: "DehnSPF.Main"
+      status: "proved"
+    - source: "paper.pdf, Lemma 2.1"
+      lean: "DehnSPF.HasPolynomialDehnFunction.presentation"
+      module: "DehnSPF.Change"
+      status: "proved"
+
+acknowledgements: "Lean, mathlib and Tau Ceti."
