@@ -2,6 +2,8 @@
 
 [Paper](paper.pdf) · [Lean statement](Challenge.lean) · [Lean proof](DehnSPF/Main.lean)
 
+> This is an experiment with AI, mostly for learning. AI wrote the statements and proofs.
+
 **Question** (Bridson's conjecture on Dehn functions, as stated in [Conjecture 1.1 of Ascari, Bertolotti, Italiano, Llosa Isenrich and Migliorini](https://arxiv.org/abs/2406.19860)): "Every finitely presented subgroup of a direct product of free groups has polynomially bounded Dehn function."
 
 **Answer:** Yes. This is the theorem `DehnSPF.hasPolynomialDehnFunction`. As in the paper that states the conjecture, a direct product has finitely many factors. The free groups can have any rank. Lean checks the whole proof, which depends only on the libraries [mathlib](https://github.com/leanprover-community/mathlib4) and [Tau Ceti](https://github.com/TauCetiProject/TauCeti).
@@ -27,4 +29,4 @@ To check that the proof matches the challenge file and uses only the standard ax
 
     lake comparator --config comparator.json
 
-This is an experiment in using AI to solve and formalize open problems, and we may have missed earlier work. If you're working on this problem, or spot an error, please open an issue. The paper and the Lean code are released under the [Apache 2.0 licence](LICENSE).
+If you're working on this problem, know of earlier work, or spot an error, please open an issue. Released under the [Apache 2.0 licence](LICENSE).
