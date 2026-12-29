@@ -1,0 +1,42 @@
+\documentclass[11pt]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,amssymb,microtype,booktabs,longtable,enumitem}
+\usepackage[margin=1.1in]{geometry}
+\usepackage[hidelinks,pdfauthor={}]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\newtheorem{maintheorem}{Theorem}
+\renewcommand{\themaintheorem}{\Alph{maintheorem}}
+\theoremstyle{definition}
+\newtheorem{definition}[theorem]{Definition}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\setlist[enumerate,1]{label=\textup{(\alph*)},leftmargin=2.2em}
+\numberwithin{equation}{section}
+\newcommand{\Z}{\mathbb Z}\newcommand{\N}{\mathbb N}\newcommand{\R}{\mathbb R}
+\DeclareMathOperator{\Area}{Area}\DeclareMathOperator{\Fil}{Fil}\DeclareMathOperator{\gr}{gr}
+\DeclareMathOperator{\ex}{ex}\DeclareMathOperator{\lead}{lead}\DeclareMathOperator{\el}{el}
+\DeclareMathOperator{\vel}{vel}\DeclareMathOperator{\flow}{flow}\DeclareMathOperator{\dil}{dil}
+\DeclareMathOperator{\wt}{wt}\DeclareMathOperator{\id}{id}
+\newcommand{\abs}[1]{\lvert #1\rvert}\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\ip}[2]{\langle #1,#2\rangle}
+\newcommand{\bfe}[1]{\emph{#1}}
+\newcommand{\br}[1]{[\![#1]\!]}
+\newcommand{\Good}{\mathcal G}
+\newcommand{\step}[1]{\smallskip\noindent\emph{#1}\ }
+\DeclareUnicodeCharacter{2200}{\ensuremath{\forall}}
+\DeclareUnicodeCharacter{2203}{\ensuremath{\exists}}
+\DeclareUnicodeCharacter{2192}{\ensuremath{\to}}
+\DeclareUnicodeCharacter{2115}{\ensuremath{\mathbb N}}
+\DeclareUnicodeCharacter{2227}{\ensuremath{\wedge}}
+\DeclareUnicodeCharacter{2264}{\ensuremath{\le}}
+\DeclareUnicodeCharacter{2260}{\ensuremath{\ne}}
+\DeclareUnicodeCharacter{2208}{\ensuremath{\in}}
+\DeclareUnicodeCharacter{222A}{\ensuremath{\cup}}
+\DeclareUnicodeCharacter{207B}{\ensuremath{{}^{-}}}
+\DeclareUnicodeCharacter{03B1}{\ensuremath{\alpha}}
+\DeclareUnicodeCharacter{00B9}{\ensuremath{{}^{1}}}
+\date{December 2026}

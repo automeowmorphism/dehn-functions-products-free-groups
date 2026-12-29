@@ -1,0 +1,804 @@
+\input{preamble-article}
+\thanks{This paper was written by Claude Opus 5.6, an AI model developed by Anthropic. The proof was found with Claude Opus 5.6 and GPT-6.3 Astra, an AI model developed by OpenAI, and the accompanying Lean code was written by Claude Opus 5.6, starting from formal statements by GPT-6.3 Astra. The result has not been peer reviewed.}
+\title[Dehn functions of subgroups of products of free groups]{Finitely presented subgroups of direct products of free groups have polynomially bounded Dehn functions}
+\subjclass[2020]{Primary 20F65; Secondary 20E05, 20E07, 20F05, 68V20}
+\keywords{Dehn function, subdirect product, free group, residually free group, nilpotent quotient, formal proof}
+\begin{document}
+\begin{abstract}
+We prove that every finitely presented subgroup of a direct product of finitely many free groups has polynomially bounded Dehn function. This was conjectured by Bridson, and the question goes back at least to a 2007 paper of Bridson, Howie, Miller and Short (arXiv:0704.3935). For finitely presented subgroups of type $\mathcal F_{n-1}$ in a product of $n$ free groups, and so whenever $n\le3$, it was proved by Dison (arXiv:0810.4060) and, with the uniform bound $N^9$, by Ascari, Bertolotti, Italiano, Llosa Isenrich and Migliorini (arXiv:2406.19860). Our proof gives no bound on the degree of the polynomial. It pushes fillings towards the subgroup in logarithmically many rounds, each of which multiplies the area by a bounded factor. The proof is formalized in Lean~4 and depends only on the libraries mathlib and Tau Ceti. By a theorem of the last five authors, which we have not formalized, the result extends to all finitely presented residually free groups.
+\end{abstract}
+\maketitle
+
+
+\section{Introduction}
+
+The Dehn function of a finitely presented group measures how many relators are needed to show that a word of given length represents the identity. Finitely presented subgroups of direct products of free groups form a class with a rich structure theory \cite{BR,BHMS1,BHMS2}. It contains the groups of Stallings and Bieri with at least three factors, which were among the first examples that separate finiteness properties. Bridson conjectured that the Dehn functions of the groups in this class are always bounded by polynomials. The conjecture is stated in \cite[Conjecture~1.1]{ABILM1} as follows:
+\begin{quote}
+Every finitely presented subgroup of a direct product of free groups has polynomially bounded Dehn function.
+\end{quote}
+The question goes back at least to 2007, when Bridson, Howie, Miller and Short wrote that one would like to know whether all finitely presented subdirect products of limit groups satisfy a polynomial isoperimetric inequality \cite[p.~1450]{BHMS1}, and free groups of finite rank are limit groups. In 2008 Dison asked the question for free groups \cite[Question~1]{Dis}. Here, as in \cite{ABILM1}, direct products have finitely many factors. We prove the conjecture.
+
+\begin{maintheorem}\label{main}
+Let $F_1,\dots,F_n$ be free groups, of any rank. Every finitely presented subgroup of $F_1\times\dots\times F_n$ has polynomially bounded Dehn function.
+\end{maintheorem}
+
+Call a subgroup of a direct product \emph{full subdirect} if it maps onto each factor and intersects each factor nontrivially. By a theorem of Bridson, Howie, Miller and Short \cite[Theorem~D]{BHMS2}, a finitely generated full subdirect subgroup of a product of nonabelian free groups is finitely presented if and only if its image in each product of two factors has finite index. The proof of Theorem~\ref{main} goes through a version that is stated in these terms.
+
+\begin{maintheorem}\label{pairs}
+Let $F_1,\dots,F_n$ be free groups, of any rank, and let $S$ be a finitely generated subgroup of $F_1\times\dots\times F_n$ whose image in $F_i\times F_j$ has finite index for all $i\ne j$. Then $S$ is finitely presented and has polynomially bounded Dehn function.
+\end{maintheorem}
+
+For $n\ge2$ the hypotheses imply that the $F_i$ have finite rank, and then $S$ is finitely presented by \cite[Theorem~A]{BHMS2}. The bound on the Dehn function is new in this generality, as far as we know. The polynomial that we obtain depends on the subgroup, and we give no bound on its degree. No polynomial works for all subgroups at once, since for every $r\geq 3$ Llosa Isenrich and Tessera \cite{LIT} found a finitely presented subgroup of a product of $r$ free groups whose Dehn function is bounded below by $N^r$.
+
+Bridson also conjectured that all finitely presented residually free groups have polynomially bounded Dehn functions. By a theorem of Ascari, Bertolotti, Italiano, Llosa Isenrich and Migliorini \cite[Theorem~B]{ABILM1}, this is equivalent to the conjecture for subgroups of direct products of free groups. So, by their theorem, Theorem~\ref{main} gives the residually free version as well. Residually free groups are the subgroups of direct products of possibly infinitely many free groups, so this also covers the conjecture for infinite products.
+
+\subsection*{Earlier results}
+Gersten \cite{Ger} gave the first polynomial bound for the Stallings--Bieri groups. Their Dehn functions are quadratic, by Dison, Elder, Riley and Young \cite{DERY} for three factors and by Carter and Forester \cite{CF} in general. Dison \cite{Dis} proved polynomial bounds for the finitely presented subgroups of type $\mathcal F_{n-1}$ in a product of $n$ free groups, which include all finitely presented subgroups for $n=3$. In \cite{ABILM1} this was improved to a bound of $N^9$ that is uniform for this class. The sequel \cite{ABILM2} contains precise computations: the Bridson--Dison group, a subgroup of a product of three free groups, has a quartic Dehn function, and there are quadratic bounds for kernels of homomorphisms onto $\Z^r$ if the number of factors is large in comparison with~$r$. Bridson \cite{Bri} proved polynomial bounds for kernels of homomorphisms from a product of finitely generated free groups onto $\Z$ that are surjective on at least three factors, and Kropholler and Llosa Isenrich \cite{KL} proved quadratic bounds for many kernels of homomorphisms onto abelian groups. For all finitely presented kernels of this second kind, exponential upper bounds were known \cite{LI}. We do not know of an earlier polynomial or exponential bound that covers all finitely presented subgroups of direct products of free groups.
+
+The method is to fill a loop in the ambient group and to push the filling into the subgroup. It goes back to Gersten and Short \cite{GS} and was named and developed by Abrams, Brady, Dani, Duchin and Young \cite{ABDDY}. In \cite{LI}, following work of Renz that is cited there, a filling is pushed towards the kernel of a map to an abelian group, with finitely many directions and a bounded factor in area for each step. Since each step lowers the height by a fixed amount, the bound is exponential in the height of the first filling. There are several ways around this. One can start with a filling of logarithmic height, as in \cite{GS} for hyperbolic groups, see also \cite{KLS}. One can control the growth of the filling level by level, as Weis \cite{Weis} does for homological filling functions of sublevel sets in cube complexes, under conditions on descending links. The proofs in \cite{ABILM1} push fillings as well. They replace generators by powers and need logarithmically many steps, for explicit presentations.
+
+Here we measure heights at a scale $R$, dividing the part of degree $k$ by $R^k$. Each round lowers $R$ by a fixed \emph{proportion}, at the cost of a bounded factor. So logarithmically many rounds are enough if we can start at a scale that is linear in the length of the loop. Two features make this possible. The ambient group is a product, so there are letters that commute with a whole rectangle. And we allow rectangles with arbitrarily long sides. Since we work modulo terms of the lower central series, and the quotients need not be abelian, the sides are powers of commutators, with exponents that depend on the weight.
+
+\subsection*{Outline of the proof}
+\emph{Reductions (Sections~\ref{s:area}--\ref{s:lcs}).} We may assume that $S$ maps onto each factor and contains, for each $i$, an element that is nontrivial exactly in the coordinate~$i$. If $S$ is finitely presented, its image in $F_i\times F_j$ then has finite index for $i\ne j$. This is part of the theorem of Bridson, Howie, Miller and Short mentioned above, and we give a direct proof. After replacing the factors by subgroups of finite index, and $S$ by its intersection with their product $D$, we may further assume that $S$ contains a term $\gamma_{c+1}(F_i)$ of the lower central series of each factor. So the distance of a point of $D$ from $S$ can be measured in a nilpotent group.
+
+\emph{Pushing (Sections~\ref{s:paths}--\ref{s:finish}).} A word that is trivial in $S$ is a closed path $p$ in $D$ that stays near $S$. It can be filled in $D$ by at most $\abs p^2$ squares, but the filling can leave $S$. The height of a point $g$ is a vector $h(g)$ in a finite dimensional space $W$ that is graded by degrees $k\ge1$. It is constant on each coset $Sg$, and the points of bounded height lie in finitely many cosets.
+
+At the scale $R$ we divide the part of degree $k$ of the height by $R^k$. All points of the first filling have height at most $1$ at a scale $R$ proportional to $\abs p+1$. Near a direction $u$ of the unit sphere of $W$ we move the filling along letters of $D$ that lower the height. Such a letter commutes with the sides of a square if it belongs to another factor. A square uses at most two factors. So if the height can be lowered near $u$ by letters of three different factors, one of them commutes with both sides. Pushing near $u$ multiplies the number of squares by a constant. Since the sphere is compact, finitely many directions suffice, the same number at each scale. After pushing near all of them, the height is at most $1$ at the scale $\lambda R$ with a fixed $\lambda<1$, and the number of squares has grown by at most a constant factor~$B$. From a scale $C(\abs p+1)$ to a bounded scale this takes about $\log(\abs p+1)$ rounds, and $B^{\log(\abs p+1)}$ is a power of~$\abs p+1$.
+
+For a constant cost per round, the pieces of the filling must be as large as the scale. We therefore count each power of a left-normed commutator of weight at most $c$ in the free generators as one letter. At scale $R$ a commutator of weight $k$ may have exponents of size $R^k$, and one square can be a large rectangle in~$D$.
+
+We call a list of the properties of $h$ that are used in this argument a \emph{height model}. Theorem~\ref{hm} says that a finitely generated group has polynomially bounded Dehn function if it has a height model with finitely many labels and $W$ of finite dimension.
+
+\emph{Three factors (Sections~\ref{s:graded}--\ref{s:three}).} It remains to construct a height model. We let $D$ act by matrices that are graded by degree. The height is the part of the matrix that is transversal to the directions of~$S$. The essential point is that near every direction which heights can have, the height can be lowered by letters of three different factors. Suppose that only two factors $i$ and $j$ help. Since the image of $S$ in $F_i\times F_j$ has finite index, there is a direction of $S$ that agrees with a given direction of $D$ in the coordinates $i$ and~$j$. We apply this to a direction that comes from the grading of the matrices, and get $\sum k\,\norm{w_k}^2=0$ for the parts $w_k$ of degree $k\ge1$ of the height $w$, and so $w=0$.
+
+\subsection*{Formalization}
+Theorems~\ref{main} and~\ref{pairs} have been proved formally in Lean~4, on the basis of the libraries mathlib and Tau Ceti \cite{ML,TC}. The code is in the repository
+\begin{center}\url{https://github.com/automeowmorphism/dehn-functions-products-free-groups}.\end{center}
+The formal proofs depend only on these two libraries. In particular, the facts that we use about subdirect products are proved there and in this paper. The proof below was written from the Lean proof and follows it closely. Some routine steps are shortened. The consequence for residually free groups is a separate statement. It combines Theorem~\ref{main} with \cite[Theorem~B]{ABILM1}, which we cite and have not formalized. Details are in Section~\ref{s:lean}.
+
+\subsection*{Conventions}
+We write $[x,y]=xyx^{-1}y^{-1}$, and $\gamma_1(F)=F$, $\gamma_{k+1}(F)=[\gamma_k(F),F]$ for the lower central series. For an element $s$ of a product, $s_i$ is its coordinate~$i$. The \emph{copy} of $x\in F_i$ in the product has the coordinate $x$ at $i$ and $1$ elsewhere. The set $\N$ contains~$0$.
+
+\section{Area}\label{s:area}
+
+Let $P$ be a presentation of a group $G$ with a finite set of generators and a set $R$ of relators. If a word $w$ is trivial in $G$, its \emph{area} is the least $k$ such that $w$ is a product of $k$ conjugates of elements of $R\cup R^{-1}$. The length $\abs w$ is that of the reduced word. The Dehn function of a finite presentation is the largest area of the trivial words of length at most~$N$, as a function of~$N$. So $G$ has polynomially bounded Dehn function if and only if it has a finite presentation and constants $C,d\in\N$ such that each word $w$ that is trivial in $G$ has area at most $C\abs w^d+C$. This does not depend on the presentation:
+
+\begin{lemma}\label{change}
+If $G$ has polynomially bounded Dehn function, then for each presentation $Q$ of $G$ with finitely many generators there are $C,d\in\N$ such that each word $w$ that is trivial in $G$ has area at most $C\abs w^d+C$ over~$Q$.
+\end{lemma}
+
+For a subset $R$ of a free group let $A(R,k)$ be the set of all products of at most $k$ conjugates of elements of $R\cup R^{-1}$. We have $A(R,k)A(R,l)\subset A(R,k+l)$, and $A(R,k)$ is closed under conjugation and inverses. A homomorphism $f$ of free groups with $f(R)\subset A(R',k)$ sends $A(R,l)$ into $A(R',kl)$. Finally, if $f,g$ are homomorphisms of free groups with $f(a)g(a)^{-1}\in A(R',k)$ for each free generator $a$, then
+\begin{equation}\label{compare}
+f(w)g(w)^{-1}\in A(R',k\abs w)\quad\text{for each word }w.
+\end{equation}
+This follows by induction on the length from $f(xw)g(xw)^{-1}=f(x)g(x)^{-1}\cdot g(x)\,f(w)g(w)^{-1}\,g(x)^{-1}$, and from $f(a^{-1})g(a^{-1})^{-1}=f(a)^{-1}\bigl(f(a)g(a)^{-1}\bigr)^{-1}f(a)$ for inverse letters.
+
+\begin{proof}[Proof of Lemma~\ref{change}]
+Let $P$ be a finite presentation of $G$ with a bound $C\abs w^d+C$. Writing the generators of $Q$ in those of $P$ and conversely, we get homomorphisms $f$ from the free group of $Q$ to that of $P$ and $h$ in the other direction, both compatible with the maps to~$G$. Since $P$ has finitely many relators, their images under $h$ have area at most some $k$ over $Q$. Similarly the words $a\cdot h(f(a))^{-1}$, $a$ a generator of $Q$, have area at most some $k'$. Let $c$ be a constant with $\abs{f(w)}\le c\abs w$ for all $w$, and let $w$ be trivial in $G$. Then $h(f(w))$ has area at most $k(C(c\abs w)^d+C)$ over $Q$, and $w\cdot h(f(w))^{-1}$ has area at most $k'\abs w$ by \eqref{compare}. Multiply the two.
+\end{proof}
+
+We often use the following form. Let $\varphi$ be a homomorphism from a free group of finite rank onto $G$, and $R$ a finite subset of $\ker\varphi$. If each word $l\in\ker\varphi$ is in $A(R,C(\abs l+1)^d)$, then $G$ has polynomially bounded Dehn function. Indeed, $\ker\varphi$ is then the normal closure of $R$.
+
+\begin{lemma}\label{finind}
+\begin{enumerate}
+\item If a subgroup $H$ of finite index in $G$ has polynomially bounded Dehn function, so has~$G$.
+\item If $G$ and $G'$ have polynomially bounded Dehn functions, so has $G\times G'$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+Both facts are well known. We sketch the proofs, in the form that has been formalized.
+
+(a) Let $H$ have a finite presentation $P$ with a polynomial bound. Choose a representative $\hat g_q$ of each coset $q\in G/H$. As generators of $G$ take those of $H$ and a letter $t_q$ for each $\hat g_q$. For a generator $y$ of $G$ and $q\in G/H$ let $u(y,q)$ be a word in the generators of $H$ for $\hat g_{yq}^{-1}\,y\,\hat g_q\in H$, and let $u_0$ be one for $\hat g_H^{-1}$. As relators take those of $P$, the words $y\,t_q\,(t_{yq}u(y,q))^{-1}$, and $t_Hu_0$. Reading a word $l$ from the right, and using one relator for each letter, the one for $y$ and $y^{-1}q$ in the case of a letter $y^{-1}$, we find a word $w$ in the generators of $H$ of length at most $c\abs l+\abs{u_0}$ such that $l\cdot(t_{lH}w)^{-1}$ has area at most $\abs l+1$. If $l$ is trivial in $G$, then $lH=H$, and $u_0^{-1}w$ is trivial in $H$, so its area is bounded by a polynomial in $\abs l$. Now use $l=l(t_Hw)^{-1}\cdot t_Hu_0\cdot u_0^{-1}w$.
+
+(b) Take the generators of both groups, the relators of both, and the commutators of the generators of $G$ with those of $G'$. A word $l$ can be written as $ww'$, with $w$ over $G$ and $w'$ over $G'$ of length at most $\abs l$, at the cost of $\abs l^2$ relators. If $l$ is trivial, so are $w$ and~$w'$.
+\end{proof}
+
+Free groups of finite rank have the empty set of relators, so Lemma~\ref{finind} applies to their products.
+
+\section{Reduction to full subdirect products}
+
+Recall that a subgroup $S$ of $F_1\times\dots\times F_n$ is full subdirect if it maps onto each $F_i$, and if for each $i$ there is $s\in S$ with $s_i\neq1$ and $s_j=1$ for all $j\ne i$.
+
+\begin{lemma}\label{split}
+Let $F_1,\dots,F_n$ be free groups, and let $S\le F_1\times\dots\times F_n$ be finitely presented and map onto $F_i$. Let $F_i$ be commutative, and let $S$ contain an element that is nontrivial exactly in the coordinate~$i$. Then $T=\{s\in S: s_i=1\}$ is finitely presented. If $T$ has polynomially bounded Dehn function, so has~$S$.
+\end{lemma}
+\begin{proof}
+$F_i$ is infinite cyclic. Let $Z$ be the set of all $x\in F_i$ whose copy lies in $S$. It is a nontrivial subgroup, so it has finite index in $F_i$, and $H=\{s\in S:s_i\in Z\}$ has finite index in~$S$. The map that sends $(t,z)$ to $t$ times the copy of $z$ is an isomorphism $T\times Z\to H$. A subgroup of finite index in a finitely presented group is finitely presented. So $H\cong T\times Z$ is finitely presented, and so is its quotient $T$ by the finitely generated subgroup~$Z$. The second claim follows from Lemma~\ref{finind}.
+\end{proof}
+
+\begin{proposition}\label{redfull}
+Suppose that each finitely presented full subdirect subgroup of a finite product of finitely generated nonabelian free groups has polynomially bounded Dehn function. Then Theorem~\ref{main} holds.
+\end{proposition}
+\begin{proof}
+We use induction on the number of factors. Without factors the group is trivial. Let $T$ be a finitely presented subgroup of a product of $n+1$ free groups, and suppose that for some $i$ no element of $T$ is nontrivial exactly in the coordinate~$i$. Then leaving out the coordinate $i$ is injective on $T$, and $T$ has polynomially bounded Dehn function by induction.
+
+Let $S$ be any finitely presented subgroup of a product of $n+1$ free groups. Replace each factor by the image of $S$, which is free and finitely generated. If $S$ is as $T$ above for some $i$, we are done. Otherwise $S$ is full subdirect. If all factors are nonabelian, use the hypothesis. If a factor $F_i$ is commutative, Lemma~\ref{split} reduces the claim to $\{s\in S:s_i=1\}$, which is as $T$ above.
+\end{proof}
+
+\section{Finite index on pairs}\label{s:pairs}
+
+\begin{proposition}\label{fip}
+Let $S$ be a finitely presented full subdirect subgroup of a product of free groups $F_1,\dots,F_n$. Then the image of $S$ in $F_i\times F_j$ has finite index for all $i\ne j$.
+\end{proposition}
+
+This is a special case of a theorem of Bridson, Howie, Miller and Short \cite[Theorem~D]{BHMS2}. For free groups it goes back to Bridson and Miller, and the deduction from the following two facts is the one in the proof of \cite[Theorem~4.7]{BM}. The first fact is classical, see \cite{KS}. The second one, for subgroups of a product with a free group, is a theorem of Miller \cite{Mil}, which we know from \cite[Theorem~4.4]{BM}. We include proofs, since the formal proof contains them.
+
+\begin{lemma}\label{normal}
+A nontrivial finitely generated normal subgroup $M$ of a free group $F$ has finite index. Every nontrivial normal subgroup of $F$ contains the value of a nonempty cyclically reduced word.
+\end{lemma}
+\begin{proof}
+The second claim is clear, since each element is conjugate to one with a cyclically reduced word. We read words from the right. The \emph{path} of a word $c_k\cdots c_1$ in the free generators and their inverses is the set of the elements $c_j\cdots c_1$, $0\le j\le k$. Cancelling a pair $cc^{-1}$ in a word does not add points to the path.
+
+\step{There is a finite set $V$ of cosets $gM$ such that each $m\in M$ has a word whose path lies in cosets from~$V$.} Let $V$ consist of the cosets on the paths of words for finitely many generators of $M$. The path of a product $LL'$ consists of the path of $L'$ and of the points $xm$ with $x$ on the path of $L$, where $m\in M$ is the value of $L'$, and $xmM=xM$. The path of $L^{-1}$ consists of the points $xm^{-1}$ with $x$ on the path of $L$, where $m$ is the value of~$L$. So the claim passes from the generators to all of~$M$.
+
+\step{Each coset is in $V$.} Let $u$ be a reduced word of least length in its coset, and $T$ a nonempty cyclically reduced word with value in $M$. If neither $Tu$ nor $T^{-1}u$ were reduced, then the first letter of $u$ would be the inverse of the last letter of $T$ and also the first letter of $T$, and $T$ would not be cyclically reduced. So we may assume that $Tu$ is reduced. If $u$ began with $T$, say $u=Tv$, then $v$ would be shorter, and $vM=u(u^{-1}T^{-1}u)M=uM$, against the choice of $u$. So the longest common beginning $P$ of $u$ and $Tu$ is shorter than $T$. Write $T=PJ$ and $u=Pu'$. The reduced word of $m=u^{-1}Tu\in M$ is $u'^{-1}Ju$, and its path contains $u$. By the remark on cancellation $u$ is on the path of every word for $m$, and so $uM\in V$.
+\end{proof}
+
+\begin{lemma}\label{kernel}
+Let $S$ be a finitely presented group, $p$ a homomorphism from $S$ to a free group, $N=\ker p$, and $t\in S$ an element that commutes with $N$ and has $p(t)\neq1$. Then $N$ is finitely generated.
+\end{lemma}
+\begin{proof}
+We may replace the free group by $p(S)$, so let $p$ map onto the free group $F$ on a finite set $X$. Choose a homomorphism $\sigma:F\to S$ with $p\sigma=\id$. In this proof a \emph{letter} is an element of $X\cup X^{-1}$.
+
+\step{Special elements.} \emph{For each letter $y$ there is $T_y\in S$ that commutes with $N$ such that the reduced word of $p(T_y)$ ends, on the right, with~$y$.} The centralizer of $N$ is normal in $S$, and its image $M$ in $F$ is normal and contains $p(t)\ne1$. Let $T$ be a nonempty cyclically reduced word with value in $M$. If $T$ or $T^{-1}$ ends with $y$, we are done. If $T$ or $T^{-1}$ begins with $y$, say $T=yR$, then $y^{-1}Ty=Ry$ is reduced. Otherwise $y^{-1}Ty$ is reduced.
+
+\step{Generators.} For $s\in S$ let $r(s)=s\,\sigma(p(s))^{-1}\in N$. Let $E_0$ be the finite set that consists of all $r(s)$ for $s$ in a finite generating set of $S$ and all $r(T_y)$. Then $E_0$ and $\sigma(X)$ generate $S$, and we get a homomorphism $g$ from the free group on $E_0\sqcup X$ onto $S$. Since $S$ is finitely presented, $\ker g$ is the normal closure of a finite set~$R$.
+
+\step{Tests.} Let $A$ be a subgroup of $S$. A \emph{test} for $A$ consists of a homomorphism $\rho:S\to P$ to some group and elements $x'\in P$ for $x\in X$ such that
+\[x'\rho(b)x'^{-1}=\rho(\sigma(x)b\sigma(x)^{-1})\quad\text{whenever $b\in A$ and $\sigma(x)b\sigma(x)^{-1}\in A$.}\]
+For $f\in F$ let $f'$ be its image under the homomorphism with $x\mapsto x'$, and for a word $w$ over $E_0\sqcup X$ let $w'$ be its image under $e\mapsto\rho(e)$, $x\mapsto x'$.
+
+\emph{Claim. For each $w$ and each $v\in N$ there is a finite subset $E$ of $N$ such that for each subgroup $A$ that contains $E_0$, $E$ and $v$, and for each test for $A$, the element $v_1=g(w)\,v\,\sigma(p(g(w)))^{-1}$ is in $A$, and $w'\rho(v)=\rho(v_1)\,p(g(w))'$.} For $w=e^{\pm1}$ with $e\in E_0$ we have $v_1=e^{\pm1}v$, and $E=\emptyset$ works. For $w=x^{\pm1}$ with $x\in X$ we have $v_1=\sigma(x)^{\pm1}v\sigma(x)^{\mp1}$, and $E=\{v_1\}$ works by the definition of a test, applied to $v$ or to~$v_1$. For a product $w_1w_2$ apply the claim to $w_2$ and $v$, which gives $v_2$, and then to $w_1$ and $v_2$, and take the union of the two sets. For the empty word $E=\emptyset$ works.
+
+For $w\in R$ let $E(w)$ be the set of the claim for $v=1$, and let $A$ be the subgroup of $N$ generated by $E_0$ and all $E(w)$, $w\in R$. It is finitely generated. For $w\in R$ we have $g(w)=1$, so $v_1=1$, and the claim gives $w'=1$ for each test for~$A$. So each test for $A$ gives a homomorphism $q:S\to P$ with $q(e)=\rho(e)$ for $e\in E_0$ and $q(\sigma(f))=f'$ for $f\in F$. We now show that $N=A$.
+
+\step{One test for each letter.} Fix a letter $y$, and write $y$ also for $\sigma(y)$. Let $B=\{b\in A: yby^{-1}\in A\}$. Let $\rho$ be the action of $S$ on $S/B\sqcup\{\infty\}$, where $\infty$ is a fixed point, and let $\tau$ be the permutation that exchanges the coset $B$ and~$\infty$. For $x\in X$ let $x'=\rho(\sigma(x))$, except that $x'=\rho(\sigma(x))\tau$ if $y=x$, and $x'=\tau\rho(\sigma(x))$ if $y=x^{-1}$. This is a test for $A$. Indeed, let $b$ and $b_1=\sigma(x)b\sigma(x)^{-1}$ be in $A$. If $y=x$, then $b\in B$. If $y=x^{-1}$, then $b_1\in B$. Elements of $B$ fix both points that $\tau$ exchanges, so they commute with $\tau$, and the condition follows. Let $q_y$ be the homomorphism $q$ for this test.
+
+\emph{We have $q_y(T_y)\infty=T_yB$.} Let $c_k\cdots c_1$ be the reduced word of $p(T_y)$, so $c_1=y$. In both cases $y'\infty=yB$. Let $c$ be a letter and $h\in S$ with $p(h)\ne1$ and $p(\sigma(c)h)\neq1$. Since $B\subset N$, the cosets $hB$ and $\sigma(c)hB$ are different from $B$, so they are fixed by $\tau$, and $c'(hB)=\sigma(c)hB$. Since the word is reduced, we get $p(T_y)'\infty=\sigma(p(T_y))B$. Finally $T_y=r(T_y)\sigma(p(T_y))$, and $q_y$ and $\rho$ agree on $r(T_y)\in E_0$.
+
+\step{Conclusion.} Let $A'$ be the subgroup of the $b\in A$ such that $q_y(b)=\rho(b)$ for each letter $y$, where $\rho$ is the action that belongs to~$y$. It contains $E_0$. Let $b\in A'$ and $y$ a letter. Since $b\in N$ commutes with $T_y$ and $\rho(b)$ fixes $\infty$,
+\[T_yB=q_y(T_y)q_y(b)\infty=q_y(b)q_y(T_y)\infty=bT_yB.\]
+So $b=T_y^{-1}bT_y\in B$, that is, $yby^{-1}\in A$. By the definition of a test, applied to $b$ if $y\in X$ and to $yby^{-1}$ otherwise, $q_z(yby^{-1})=\rho(yby^{-1})$ for each letter~$z$. So $A'$ is stable under conjugation by all letters. By induction on the length of $w$ it follows that $g(w)\,b\,\sigma(p(g(w)))^{-1}\in A'$ for all words $w$ and all $b\in A'$. For $s=g(w)\in N$ and $b=1$ this gives $s\in A'\subset A$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{fip}]
+Let $p_i:S\to F_i$ be the projections and $N_i=\ker p_i$. There is $t\in S$ that is nontrivial exactly in the coordinate $i$. It commutes with $N_i$, so $N_i$ is finitely generated by Lemma~\ref{kernel}. Let $j\ne i$. The group $p_j(N_i)$ is finitely generated, normal in $F_j$, and nontrivial because $S$ contains an element that is nontrivial exactly in the coordinate~$j$. By Lemma~\ref{normal} it has finite index in $F_j$. The image of $S$ in $F_i\times F_j$ contains $p_i(N_j)\times p_j(N_i)$.
+\end{proof}
+
+\section{Reduction to a term of the lower central series}\label{s:lcs}
+
+\begin{proposition}\label{redlcs}
+To prove Theorem~\ref{pairs}, it is enough to show that $S$ has polynomially bounded Dehn function in the case that $n\ge2$, each $F_i$ has finite rank, and for some $c\geq1$ the copy of $\gamma_{c+1}(F_i)$ lies in $S$ for each~$i$.
+\end{proposition}
+\begin{proof}
+A group with polynomially bounded Dehn function is finitely presented by definition. For $n=0$ the group is trivial, and for $n=1$ it is free of finite rank. Let $n\ge2$. For a set $J$ of indices let $S_i(J)$ be the set of the $i$-th coordinates of the elements of $S$ that have the coordinate $1$ at all $j\in J$. Then $[S_i(J),S_i(J')]\subset S_i(J\cup J')$. Let $N_i$ be the intersection of the groups $S_i(\{j\})$, $j\neq i$. By induction on $k\ge1$, $\gamma_k(N_i)\subset S_i(J)$ for each set $J$ of $k$ indices that does not contain~$i$. If $J$ consists of all indices but $i$, this says that the copy of $\gamma_{n-1}(N_i)$ lies in~$S$. Since the lower central series is decreasing, so does that of $\gamma_{c+1}(N_i)$ for $c=\max(n-2,1)$.
+
+The group $S_i(\{j\})$ is the preimage of the image of $S$ in $F_i\times F_j$ under $x\mapsto(x,1)$. So it has finite index in $F_i$, and so has $N_i$. So $N_i$ is a subgroup of finite index in the image of $S$ in $F_i$, which is finitely generated. Hence $N_i$ is finitely generated. Let $S'$ be the intersection of $S$ with $N_1\times\dots\times N_n$. It has finite index in $S$. By Lemma~\ref{finind} it is enough to treat $S'$, as a subgroup of $N_1\times\dots\times N_n$. It is finitely generated, and its images in the groups $N_i\times N_j$ have finite index, since $S'$ has finite index in~$S$.
+\end{proof}
+
+\section{Paths, fillings and pushes}\label{s:paths}
+
+\subsection{Letters and paths}
+Let $D$ be a group and $\Lambda$ a set of \emph{labels}. Each label $a$ has an element $\el(a)\in D$ and a \emph{factor}, such that the elements of labels of different factors commute. A \emph{letter} is a pair $x=(a,k)$ with $k\in\Z$. Its value is $\el(a)^k$, and its inverse is $(a,-k)$. So a power counts as one letter, however large its exponent is. We often write $x$ for the value of~$x$.
+
+A \emph{path} from $g\in D$ is a finite sequence $x_1x_2\cdots x_l$ of letters. It passes the vertices $g$, $gx_1$, $gx_1x_2,\dots$, and its value is $x_1\cdots x_l\in D$. The length $\abs p$ of a path $p$ is the number of its letters, without cancellation. The reverse path consists of the inverse letters in the opposite order.
+
+Suppose that for each vertex $g$ and all letters $x,y$ of different factors we know whether \emph{the swap of $x$ and $y$ at $g$ is allowed}. Two paths from $g$ are \emph{$n$-homotopic} if one can be changed into the other by inserting and deleting pairs $xx^{-1}$, which is free, and by at most $n$ allowed swaps, which replace neighbours $xy$ by $yx$, where the vertex is the one at which the pair begins. An allowed swap may be made in both directions. Homotopic paths have the same value.
+
+The \emph{rectangle} at $g$ with sides $x=(a,k)$ and $y=(b,l)$ is the set of the elements $g\el(a)^i\el(b)^j$ with $i$ between $0$ and $k$ and $j$ between $0$ and~$l$. The \emph{edge} at $g$ with letter $x$ is the set of the elements $g\el(a)^i$ with $i$ between $0$ and~$k$. For a subset $X$ of $D$ and a set $\mathcal P$ of letters, a swap of $x$ and $y$ at $g$ is \emph{allowed over $X$ with letters in $\mathcal P$} if $x$ and $y$ have different factors and are in $\mathcal P$, and the rectangle lies in~$X$.
+
+\begin{lemma}[Substitution]\label{subst}
+Let $\psi:D\to D$ be a map. For each vertex $g$ and each letter $x$ let $\varphi(g,x)$ be a path from $\psi(g)$ to $\psi(gx)$, such that $\varphi(gx,x^{-1})$ is the reverse of $\varphi(g,x)$. Consider two notions of allowed swaps, an old and a new one. Suppose that for each swap of $x$ and $y$ at $g$ that is allowed in the old sense, the paths $\varphi(g,x)\varphi(gx,y)$ and $\varphi(g,y)\varphi(gy,x)$ are $B$-homotopic in the new sense. If two paths from $g$ are $n$-homotopic in the old sense, then the paths that arise by replacing each letter $x$ at a vertex $v$ by $\varphi(v,x)$ are $nB$-homotopic in the new sense.
+\end{lemma}
+\begin{proof}
+Follow the changes one by one. An inserted pair $xx^{-1}$ becomes a path followed by its reverse, which can be inserted for free. A swap costs $B$ by hypothesis. The rest of the path is not affected by a change, since homotopic paths have the same value.
+\end{proof}
+
+\begin{lemma}[Cutting]\label{cut}
+Let $M(a)$ be a real number for each label $a$. Suppose that two paths, all of whose letters have exponents of size at most~$1$, are $n$-homotopic over $X$ with letters $(a,k)$, $\abs k\le M(a)$. Then for each $m\in\N$ they are $9^mn$-homotopic over $X$ with letters $(a,k)$, $\abs k\le\max(M(a)/2^m,1)$.
+\end{lemma}
+\begin{proof}
+The case $m=0$ is clear, and it is enough to treat $m=1$ and to repeat this. Replace each letter $(a,k)$ with $\abs k\ge2$ by $(a,h)(a,k-2h)(a,h)$, where $h$ is $k/2$ rounded towards~$0$. The pieces have exponents of size at most $\max(\abs k/2,1)$, and the inverse letter gets the reverse path. The two given paths do not change. Moving at most three pieces of $x$ past at most three pieces of $y$ takes at most $9$ swaps, whose rectangles are contained in that of $x$ and $y$. Use Lemma~\ref{subst} with $\psi=\id$ and $B=9$.
+\end{proof}
+
+\subsection{The push}
+Let $s_0,s_1,s_2$ be letters of three different factors, the \emph{shifts}, and let $a_i$ be the label of~$s_i$. For integers $b_i$ between $0$ and the exponent of $s_i$ let $s^b$ be the product of the commuting elements $\el(a_i)^{b_i}$. We say that $s_i$ is \emph{applied in full} in $s^b$ if $b_i$ is the exponent of~$s_i$. Let $\mathcal P$ be a set of letters that contains all $s_i^{\pm1}$. Let $X,X',C,I$ be subsets of $D$ such that
+\begin{enumerate}
+\item[(P1)] each point of $X\setminus I$ is in $X'$;
+\item[(P2)] for $g\in X\cap C$, the point $gs^b$ is in $X'$ if $g\notin I$, or if at least one of the three shifts is applied in full.
+\end{enumerate}
+The points of $C$ are called \emph{marked}. For marked points in $X\cap I$ we only know that $gs^b$ lies in $X'$ if at least one of the shifts is applied in full.
+
+We define a replacement as in Lemma~\ref{subst}. Let $\psi(g)=gs_0$ for marked $g$, and $\psi(g)=g$ otherwise. For $p,q\in\{0,1,2\}$ let $c(p,q)$ be the path $s_qs_p^{-1}$ if $p\ne q$, and the empty path if $p=q$. It leads from $gs_p$ to $gs_q$ for each~$g$. Let $x$ be a letter at the vertex~$g$.
+\begin{itemize}
+\item If the whole edge at $g$ with letter $x$ is marked, let $d=0$ if $s_0$ and $x$ have different factors, and $d=1$ otherwise. So the factor of $s_d$ is never that of~$x$. Replace $x$ by $c(0,d)\,x\,c(d,0)$.
+\item Otherwise replace $x$ by $s_0^{-1}\,x\,s_0$, where $s_0^{-1}$ is left out if $g$ is not marked, and $s_0$ is left out if $gx$ is not marked.
+\end{itemize}
+In both cases this is a path from $\psi(g)$ to $\psi(gx)$, and the inverse letter gets the reverse path. A path without marked vertices is not changed.
+
+\begin{proposition}[Push]\label{push}
+Suppose that two paths are $n$-homotopic by swaps over $X$ with letters in $\mathcal P$, and that the rectangle of each swap is contained in $C$ or disjoint from~$I$. Then the replaced paths are $33n$-homotopic over $X'$ with letters in~$\mathcal P$.
+\end{proposition}
+\begin{proof}
+By Lemma~\ref{subst} it is enough to consider one rectangle at $v$ with sides $x,y$, and to show that the replaced sides $xy$ and $yx$ are $33$-homotopic over~$X'$.
+
+\step{Which swaps are allowed.} All points of the new rectangles have the form $gs^b$ with $g$ in the old rectangle. We use two kinds of swaps with shifts. In both, a shift is moved from $0$ to its full exponent or back, so all $b_i$ stay between $0$ and the exponent of $s_i$, and the marked edge or vertex lies in~$X$.
+\begin{itemize}
+\item Swaps of a shift $s_i^{\pm1}$ with the letter $x\in\mathcal P$ of a marked edge, where the factor of $s_i$ is not that of $x$, at a place where only shifts of factors different from that of $x$ have been applied. The points of the rectangle are $gs^b$ with $g$ on the edge, because these shifts commute with~$x$. By (P2) the swap is allowed if the edge is disjoint from $I$, or if some shift is applied in full at all these points.
+\item Swaps of two different shifts near a marked vertex $v$. They are allowed if $v\notin I$, or if the third shift is applied in full.
+\end{itemize}
+
+\step{Two moves with a full shift.} Let $\{p,q,r\}=\{0,1,2\}$, and let $x\in\mathcal P$ be a letter whose edge at $v$ is marked and contained in~$X$.
+
+\emph{Strip.} If $s_p$ and $s_q$ have factors different from that of $x$, then from the vertex $vs_p$ the paths $s_qs_p^{-1}\,x$ and $x\,s_qs_p^{-1}$ are $2$-homotopic. First swap $s_p^{-1}$ with $x$ at $vs_ps_q$, where $s_q$ is applied in full. Then swap $s_q$ with $x$ at $vs_p$, where $s_p$ is applied in full.
+
+\emph{Cube.} From the vertex $vs_p$ the paths $s_qs_p^{-1}\,s_rs_q^{-1}$ and $s_rs_p^{-1}$ are $3$-homotopic. Swap $s_p^{-1}$ and $s_r$ at $vs_ps_q$, where $s_q$ is full. Swap $s_q$ and $s_r$ at $vs_p$, where $s_p$ is full. This gives $s_rs_qs_p^{-1}s_q^{-1}$. Swap $s_p^{-1}$ and $s_q^{-1}$ at $vs_ps_rs_q$, where $s_r$ is full, and cancel.
+
+\step{Changing the shift of a marked edge.} Let $s_r$ have a factor different from that of~$x$. \emph{Then $c(0,d)\,x\,c(d,0)$ and $c(0,r)\,x\,c(r,0)$ are $8$-homotopic from~$vs_0$.} For $d=r$ there is nothing to do. For $d=0\neq r$ the first path is $x$, and by a strip $s_rs_0^{-1}\,x\,s_0s_r^{-1}$ becomes $x\,s_rs_0^{-1}s_0s_r^{-1}$, which cancels to $x$. Let $d\neq0$ and $d\ne r$. Then $s_0$ has the factor of $x$, so $r\neq0$, and $0,d,r$ are the three indices. Insert $s_rs_d^{-1}s_ds_r^{-1}$ in front of $x$:
+\[s_ds_0^{-1}\cdot s_rs_d^{-1}\cdot s_ds_r^{-1}\cdot x\cdot s_0s_d^{-1}.\]
+The first four letters become $s_rs_0^{-1}$ by a cube at $v$ (3 swaps). Then $s_ds_r^{-1}$ moves past $x$ by a strip (2 swaps), which gives $s_rs_0^{-1}\cdot x\cdot s_ds_r^{-1}\cdot s_0s_d^{-1}$. The last four letters become $s_0s_r^{-1}$ by a cube at $vx$ (3 swaps).
+
+\step{Rectangles contained in $C$.} One of the three shifts, $s_r$, has a factor different from those of $x$ and~$y$. With $8+8$ swaps the replaced side $xy$ becomes $c(0,r)\,x\,c(r,0)c(0,r)\,y\,c(r,0)$, and the middle cancels. In the same way the other side becomes $c(0,r)\,yx\,c(r,0)$. One swap of $x$ and $y$ at $vs_r$ is left. The points of its rectangle are those of the old rectangle multiplied by the full shift $s_r$, so they are in $X'$ by (P2). The sum is $16+1+16=33$.
+
+\step{Rectangles disjoint from $I$.} By (P2) the swaps with shifts at marked points of this rectangle are allowed without a full shift. We bring each replaced side $x$ to the form $s_0^{-1}\,x\,s_0$, with $s_0^{\pm1}$ left out at unmarked ends. If the edge is not contained in $C$, it has this form. If it is contained in $C$ and $d=0$, the replaced side is $x$. Insert $s_0^{-1}s_0$ behind $x$ and swap $x$ and $s_0^{-1}$, which is one swap. If $d=1$, start with $s_1s_0^{-1}\,x\,s_0s_1^{-1}$. Swap $s_1$ with $s_0^{-1}$, then with $x$, then with $s_0$, and cancel $s_1s_1^{-1}$. These are $3$ swaps. So the side $xy$ becomes $s_0^{-1}\,xy\,s_0$ with at most $6$ swaps, again with $s_0^{\pm1}$ left out at unmarked ends, after cancelling $s_0s_0^{-1}$ in the middle if $vx$ is marked. The same holds for $yx$. The old swap of $x$ and $y$ at $v$ is left. Its rectangle lies in $X\setminus I$, so it lies in $X'$ by (P1). The sum is at most~$13$.
+\end{proof}
+
+\section{Height models}\label{s:model}
+
+\begin{definition}\label{d:hm}
+Let $S$ be a subgroup of $D$. A \emph{height model} for $S$ consists of labels with elements and factors as in Section~\ref{s:paths}, a \emph{weight} $\wt(a)\in\N$, $\wt(a)\ge1$, for each label~$a$, a real inner product space $W$, and the following data. A letter is \emph{basic} if its label has weight $1$ and its exponent is $1$ or~$-1$.
+\begin{enumerate}
+\item[(H1)] Each element of $D$ is the value of a path of basic letters. A path $p$ from $1$ of basic letters with value $1$ is $\abs p^2$-homotopic to the empty path, by swaps of basic letters at vertices that are values of paths of at most $\abs p$ basic letters.
+\item[(H2)] \emph{Dilations} $\dil_s:W\to W$ for $s>0$, with $\dil_1=\id$ and $\dil_s\dil_t=\dil_{st}$. There is $c\in\N$ such that $\norm{\dil_sw}\le s\norm w$ for $s\le1$ and $\norm{\dil_sw}\le s^c\norm w$ for $s\ge1$.
+\item[(H3)] A \emph{height} $h:D\to W$ with $h(1)=0$ and $h(sg)=h(g)$ for $s\in S$. For each $K$ the elements $g$ with $\norm{h(g)}\le K$ lie in finitely many cosets~$Sg$.
+\item[(H4)] For each label $a$ a \emph{flow} $\flow_a(z,t,w)\in W$ for $z,t\in\R$ and $w\in W$, and a \emph{velocity} $\vel_a(z,w)\in W$. Both are continuous in all variables together. We have $\flow_a(z,0,w)=w$, and for $0<z\le1$ the derivative of $\flow_a(z,t,w)$ in $t$ is $\vel_a(z,\flow_a(z,t,w))$.
+\item[(H5)] For $R>0$ let $h_R(g)=\dil_{1/R}h(g)$, the \emph{height at scale $R$}. For all $R\ge1$, all labels $a$ and all $k\in\Z$
+\[h_R(g\el(a)^k)=\flow_a\bigl(1/R,\;k/R^{\wt(a)},\;h_R(g)\bigr).\]
+\item[(H6)] A closed subset $Y$ of $W$ that contains all $h_R(g)$ with $g\in D$ and $R\ge1$.
+\item[(H7)] For each $w\ne0$ in $Y$ there are labels $a_1,a_2,a_3$ of three different factors and signs $e_i=\pm1$ with $e_i\ip w{\vel_{a_i}(0,w)}<0$.
+\end{enumerate}
+\end{definition}
+
+The number $z=1/R$ is $0$ in the limit of large scales. Rule (H7) says that in this limit the point $w$ can be moved closer to $0$ by letters of three different factors.
+
+\begin{theorem}\label{hm}
+Let $S$ be a finitely generated subgroup of $D$ with a height model, where the set of labels is finite and $W$ has finite dimension. Then $S$ is finitely presented and has polynomially bounded Dehn function.
+\end{theorem}
+
+The proof takes the rest of this section and Section~\ref{s:finish}. We fix such a height model. The scale $R$ is always a real number $\geq1$. A path is \emph{near at scale $R$} if its letters have exponents of size at most $1$ and all its vertices, when it starts at $1$, satisfy $\norm{h_R}\le1/2$. We say that \emph{$p$ can be filled to $q$ at $(L,X,n)$} if the paths $p$ and $q$ from $1$ are $n$-homotopic over $X$ with letters $(a,k)$, $\abs k\le L^{\wt(a)}$. We write $\{\norm{h_R}\le1\}$ for the set of the $g\in D$ with this property.
+
+\subsection{Uniform estimates}
+
+\begin{lemma}\label{unif}
+\begin{enumerate}
+\item For each $\varepsilon>0$ there is $\delta>0$ such that for all $R\ge1$: if the rectangle with sides $(a,k)$ and $(b,l)$ lies in $\{\norm{h_R}\le1\}$, and $\abs k\le\delta R^{\wt(a)}$, $\abs l\le\delta R^{\wt(b)}$, then $\norm{h_R(g)-h_R(g')}\le\varepsilon$ for all $g,g'$ in the rectangle.
+\item There are $K\ge0$ and $R_0\ge1$ such that $\norm{h_R(gx)}\le\norm{h_R(g)}+K/R$ for all $R\ge R_0$, all $g$ with $\norm{h_R(g)}\le1$ and all letters $x$ with exponent~$\pm1$.
+\item Let $a$ be a label, $e=\pm1$, $u\in W$ and $e\ip u{\vel_a(0,u)}<0$. There are $\rho,\mu,z_0,\tau>0$ and $K\ge0$ such that for $0<z\le\min(1,z_0)$, $0\le t\le\tau$ and $\norm{w-u}\le\rho$ the point $w'=\flow_a(z,et,w)$ satisfies $\norm{w'-w}\le Kt$ and $\norm{w'}^2\le\norm w^2-\mu t$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) The flows are uniformly continuous on the compact set given by $0\le z\le1$, $\abs t\le1$, $\norm w\le1$, there are finitely many of them, and $\flow_a(z,0,w)=w$. So there is $\delta>0$ with $\norm{\flow_a(z,t,w)-w}\le\varepsilon/4$ for $\abs t\le\delta$ and these $z,w$. By (H5) a part of a side changes $h_R$ by at most $\varepsilon/4$, so the height of each point of the rectangle is within $\varepsilon/2$ of the height of its corner.
+
+(b) As in (a), there is $\delta>0$ such that for $0\le z\le1$ the flow for times $\abs t\le\delta$ that starts in the unit ball stays in the ball of radius~$2$. Let $K$ be a bound for $\norm{\vel_a(z,w)}$ with $0\le z\le1$ and $\norm w\le2$. By (H5) the letter $x$ is the flow for a time $\pm1/R^{\wt(a)}$. For $R\ge1/\delta$ it changes $h_R$ by at most~$K/R$.
+
+(c) Let $\mu=-e\ip u{\vel_a(0,u)}$ and $K=\norm{\vel_a(0,u)}+1$. For $(z,w)$ close to $(0,u)$ we have $e\ip w{\vel_a(z,w)}<-\mu/2$ and $\norm{\vel_a(z,w)}<K$. By continuity of the flow, the points $\flow_a(z,es,w)$, $0\le s\le t$, are that close to $u$ if $z$, $t$ and $\norm{w-u}$ are small enough. Along this curve the speed is less than $K$, and the derivative of $\norm\cdot^2$ in $s$ is $2e\ip\cdot{\vel_a(z,\cdot)}<-\mu$.
+\end{proof}
+
+\begin{lemma}\label{shifts}
+Let $u\ne0$ be in $Y$. There are $0<r\le1/10$, $\kappa>0$, $K\ge0$ and $R_0\ge1$ such that for each $R\ge R_0$ there are letters $s_0,s_1,s_2$ of three different factors, with exponents of size at most $R^{\wt}$, with the following property. Let $\norm{h_R(g)-u}\le2r$ and let $s^b$ be as in Section~\ref{s:paths}. Then $\xi=h_R(g)$ and $\xi'=h_R(gs^b)$ satisfy
+\[\norm{\xi'}^2\le\norm\xi^2\quad\text{and}\quad\norm{\xi'-\xi}\le K(\norm\xi^2-\norm{\xi'}^2),\]
+and $\norm{\xi'}^2\le\norm\xi^2-\kappa$ if at least one of the shifts is applied in full.
+\end{lemma}
+\begin{proof}
+Take the labels $a_0,a_1,a_2$ and signs $e_i$ of (H7) for $u$. Let $\rho,\mu,z_0,\tau$ be the least and $K_1>0$ at least the largest of the constants of Lemma~\ref{unif}(c) for the three labels. Put $r=\min(\rho/5,1/10)$ and $T=\min(\tau,1,r/K_1)$. Let $s_i$ have the label $a_i$ and the exponent $e_i\lfloor TR^{\wt(a_i)}\rfloor$, and let $R_0=\max(1,1/z_0,2/T)$.
+
+By (H5), applying the part $b_i$ of $s_i$ is the flow of $a_i$ for the time $e_it_i$ with $t_i=\abs{b_i}/R^{\wt(a_i)}\in[0,T]$. If $b_i$ is the full exponent, then $t_i\ge T-1/R\ge T/2$. Apply the three parts one after the other. Each step moves the height by at most $K_1t_i\le r$, as long as it starts within $\rho$ of $u$. The steps start within $2r$, $3r$ and $4r<\rho$ of~$u$. So $\norm{\xi'-\xi}\le K_1(t_0+t_1+t_2)$ and $\norm\xi^2-\norm{\xi'}^2\ge\mu(t_0+t_1+t_2)$. Take $K=K_1/\mu$ and $\kappa=\mu T/2$.
+\end{proof}
+
+\subsection{One round of pushes}
+For $u\in W$, $r,\kappa>0$ and $K\ge0$ we say that $\xi$ \emph{moves to} $\xi'$ if
+\begin{equation}\label{moves}
+\norm{\xi'}^2\le\norm\xi^2,\quad\norm{\xi'-\xi}\le K(\norm\xi^2-\norm{\xi'}^2),\quad\text{and}\quad\norm{\xi'}^2\le\norm\xi^2-\kappa\ \text{ if }\norm{\xi-u}\le r.
+\end{equation}
+
+\begin{lemma}\label{near}
+For each $u\in W$ with $\norm u=1$ there are $r,\kappa>0$, $K\ge0$, $B\in\N$ and $R_0\ge1$ such that the following holds for all $R\ge R_0$ and all $X\subset\{\norm{h_R}\le1\}$. Let $X'$ be the set of the $g'\in D$ for which there is $g\in X$ such that $h_R(g)$ moves to $h_R(g')$. If $p$ and $q$ are near at scale $R$ and $p$ can be filled to $q$ at $(2R,X,n)$, then also at $(R,X',nB)$.
+\end{lemma}
+\begin{proof}
+Let $c$ bound the weights. Cutting $c$ times (Lemma~\ref{cut}) turns a filling at $(2R,X,n)$ into one at $(R,X,9^cn)$.
+
+Let $u\notin Y$. Since $Y$ is closed, some ball of radius $r'$ around $u$ contains no $h_R(g)$. Take $r=r'/2$, $\kappa=1$, $K=0$ and $B=9^c$. Then each $h_R(g)$ moves to itself, and $X\subset X'$.
+
+Let $u\in Y$. Take $r,\kappa,K,R_0$ and the shifts of Lemma~\ref{shifts}, and $\delta$ of Lemma~\ref{unif}(a) for $\varepsilon=r$. Put $\delta'=\min(\delta,1)$, choose $m$ with $2^m>2^c/\delta'$, and let $R_0\ge1/\delta'$. Cut $m$ times. The new exponents have size at most $\max((2R)^{\wt}/2^m,1)\le\delta'R^{\wt}$, and there are at most $9^mn$ swaps. By Lemma~\ref{unif}(a) the heights $h_R$ in one rectangle now differ by at most~$r$. Let
+\[C=\{g:\norm{h_R(g)-u}\le2r\},\qquad I=\{g:\norm{h_R(g)-u}\le r\}.\]
+A rectangle that is not contained in $C$ has no point in $I$. So we can use Proposition~\ref{push}, where $\mathcal P$ is the set of the letters $(a,k)$ with $\abs k\le R^{\wt(a)}$. Condition (P1) holds, since $\xi$ moves to itself if $\norm{\xi-u}>r$, and (P2) is Lemma~\ref{shifts}. The result is a filling at $(R,X',33\cdot9^mn)$ of the replaced paths. Vertices of $p$ and $q$ satisfy $\norm{h_R}\le1/2$, and marked points satisfy $\norm{h_R}\ge1-2r\ge4/5$. So $p$ and $q$ are not changed.
+\end{proof}
+
+\begin{proposition}\label{round}
+There are $1/2<\lambda<1$, $B\in\N$ and $R_0\ge1$ such that for all $R\ge R_0$ and all paths $p,q$ that are near at scale $R$: if $p$ can be filled to $q$ at $(2R,\{\norm{h_R}\le1\},n)$, then also at $(2\lambda R,\{\norm{h_{\lambda R}}\le1\},nB)$.
+\end{proposition}
+\begin{proof}
+For each unit vector $u$ take constants $r_u,\kappa_u,K_u$ as in Lemma~\ref{near}. By compactness there is a finite list $u_1,\dots,u_m$ of unit vectors such that each unit vector is at a distance less than $r_u/2$ from some $u$ in the list. Let $K\geq0$ be at least all $K_u$ for $u$ in the list. Choose $0<\varepsilon<1$ with $\varepsilon\le\kappa_u$ and $(K+1)\varepsilon\le r_u/2$ for these~$u$.
+
+Start with $X_0=\{\norm{h_R}\le1\}$, and use Lemma~\ref{near} for $u_1,\dots,u_m$ one after the other. A filling at $(R,X,n)$ is also one at $(2R,X,n)$, and the sets stay in $\{\norm{h_R}\le1\}$, so this is possible for large~$R$. We get a filling at $(2R,X_m,nB')$ for some constant~$B'$. Cutting as in the proof of Lemma~\ref{near} gives one at $(R,X_m,nB)$. This also covers the case $W=0$, where the list is empty.
+
+\step{We have $\norm{h_R}^2\le1-\varepsilon$ on $X_m$.} Let $g'\in X_m$ have the height $\xi'=h_R(g')$. There are heights $\xi_0,\dots,\xi_m=\xi'$ with $\norm{\xi_0}\le1$ such that $\xi_{j-1}$ moves to $\xi_j$ for the constants of~$u_j$. Suppose that $\norm{\xi'}^2>1-\varepsilon$. The norms decrease, so $\norm{\xi_{j-1}}^2-\norm{\xi_j}^2<\varepsilon$ for all $j$, and adding up the second estimate in \eqref{moves} we get $\norm{\xi_{j-1}-\xi'}\le K\varepsilon$. Further $1-\norm{\xi'}\le1-\norm{\xi'}^2<\varepsilon$, so $\xi'$ is at a distance less than $\varepsilon$ from the unit vector $\xi'/\norm{\xi'}$. This is at a distance less than $r_u/2$ from some $u=u_j$. So $\norm{\xi_{j-1}-u}<K\varepsilon+\varepsilon+r_u/2\le r_u$, and by the third estimate in \eqref{moves} $\norm{\xi_j}^2\le\norm{\xi_{j-1}}^2-\kappa_u\le1-\varepsilon$, a contradiction.
+
+So $\norm{h_R}\le1-\varepsilon/2$ on $X_m$. Now let $c$ be the constant of (H2), and put $\eta=\varepsilon/(2(c+1))$ and $\lambda=1-\eta$. Then $1/2<\lambda<1$ and $\lambda^c\ge1-c\eta\ge1-\varepsilon/2$. Since $h_{\lambda R}=\dil_{1/\lambda}h_R$, (H2) gives $\norm{h_{\lambda R}}\le\lambda^{-c}(1-\varepsilon/2)\le1$ on~$X_m$. Finally $R\le2\lambda R$.
+\end{proof}
+
+\section{Polynomial Dehn functions from height models}\label{s:finish}
+
+\begin{proposition}\label{bounded}
+For each $H_0$ there are $L,K\in\R$ and $C,d\in\N$ such that each path $p$ from $1$ of basic letters with value $1$, all of whose vertices satisfy $\norm h\le H_0$, is $C(\abs p+1)^d$-homotopic to the empty path over $\{\norm h\le K\}$, with letters whose exponents have size at most~$L$.
+\end{proposition}
+\begin{proof}
+\step{The first filling.} There is $A\in\N$ such that each path $p$ from $1$ of basic letters with value $1$ can be filled to the empty path at $(2R,\{\norm{h_R}\le1\},\abs p^2)$ for all $R\ge A(\abs p+1)$. Indeed, by (H1) there is a filling with at most $\abs p^2$ swaps such that each point of its rectangles is the value of a path of at most $\abs p+2$ basic letters. Let $K_1$ and $R_1$ be the constants of Lemma~\ref{unif}(b). The value $g$ of a path of $m$ basic letters satisfies $\norm{h_R(g)}\le K_1m/R$, if $R\ge R_1$ and $K_1m\le R$, by induction on $m$. So $A\ge\max(R_1,2K_1)$ is enough.
+
+\step{The rounds.} Let $\lambda,B,R_0$ be as in Proposition~\ref{round}. Put $R_3=\max(R_0,2H_0)$ and let $A'\in\N$ be at least $A$ and $R_3$. For $R\ge R_3$ we have $\norm{h_R}\le\norm h/R\le1/2$ at the vertices of $p$, so $p$ is near at scale $R$, and so is the empty path. Start with the first filling at the scale $R=A'(\abs p+1)$. As long as the scale is larger than $2R_3$, use Proposition~\ref{round}, which replaces $R$ by $\lambda R\ge R_3$. Let $k\ge0$ be the integer with $\lambda^{-k}\le A'(\abs p+1)/R_3<\lambda^{-k-1}$. After at most $k+1$ rounds we reach a scale $R'$ with $R_3\le R'\le2R_3$. The number of swaps is then at most $\abs p^2(B+1)^{k+1}$.
+
+Choose $E\in\N$ with $B+1<\lambda^{-E}$. Then $(B+1)^k\le(\lambda^{-k})^E\le(A'(\abs p+1))^E$. So the number of swaps is at most $(B+1)A'^E(\abs p+1)^{E+2}$, which is a polynomial bound. At the end the exponents are bounded, since $R'\le2R_3$, and so are the heights in the rectangles, by (H2) and $h=\dil_{R'}h_{R'}$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{hm}]
+Let $\varphi$ be a homomorphism from the free group $F(m)$ on $1,\dots,m$ onto~$S$.
+
+\step{Rewriting.} Choose a representative $\hat g$ of each coset $Sg$, with $\hat g=1$ for $g\in S$, and let $\pi(g)=g\hat g^{-1}\in S$. Then $\pi(sg)=s\pi(g)$ for $s\in S$. Choose a map $\theta:S\to F(m)$ with $\varphi\theta=\id$ and $\theta(1)=1$. The word of an edge from $g$ with letter $x$ is $\theta(\pi(g)^{-1}\pi(gx))$ if the exponent of $x$ is $\ge0$, and the inverse of the word of the reverse edge if it is negative. The word of a path is the product of the words of its edges. We use the following facts.
+\begin{enumerate}
+\item[(1)] For a path from $g$ to $g'$, $\varphi$ sends its word to $\pi(g)^{-1}\pi(g')$. Reverse paths have inverse words.
+\item[(2)] The word of a path from $g$ is the word of the path with the same letters from $sg$, for $s\in S$.
+\item[(3)] If $p$ and $q$ are $n$-homotopic paths from $g$, then the word of $p$ times the inverse of the word of $q$ is a product of at most $n$ conjugates of the following elements or their inverses, one for each swap of $x$ and $y$ at $v$ that is used: the word of $xy$ from $v$ times the inverse of the word of $yx$ from~$v$.
+\end{enumerate}
+
+\step{Spelling.} For $i=1,\dots,m$ let $u_i$ be a path of basic letters from $1$ to $\varphi(i)$, by (H1). A reduced word $w\in F(m)$ spells a path in $D$ from $1$ to $\varphi(w)$ that consists of the paths $u_i$ and their reverses. Its length is at most $c\abs w$, where $c$ bounds the lengths of the~$u_i$. Each of its vertices lies in $S$ or is an element of $S$ times a vertex of some $u_i$ or its reverse, started at~$1$. So by (H3) the heights of all these vertices are bounded by a constant $H_0$ that does not depend on~$w$. Take $L,K,C,d$ of Proposition~\ref{bounded} for this~$H_0$.
+
+\step{Relators.} Let $Q$ consist of the elements in (3) for all swaps over $\{\norm h\le K\}$ of letters with exponents of size at most $L$, and of the words of $u_i$ times $i^{-1}$, for $i=1,\dots,m$. By (H3) the vertices of these swaps lie in finitely many cosets~$Sg$, and there are finitely many letters with exponents of size at most $L$, so $Q$ is finite by~(2). By (1) $\varphi$ is trivial on~$Q$.
+
+\step{Area.} Let $w\in\ker\varphi$. The path that $w$ spells is closed. By Proposition~\ref{bounded} and (3) its word is a product of at most $C(c\abs w+1)^d$ conjugates of elements of $Q^{\pm1}$. On the other hand this word is equal to $w$ up to $\abs w$ relators of the second kind, as follows by induction from (1) and~(2). So $w\in A(Q,C(c\abs w+1)^d+\abs w)$, and Theorem~\ref{hm} follows by the remark after Lemma~\ref{change}.
+\end{proof}
+
+\section{Graded matrices}\label{s:graded}
+
+It remains to construct a height model for the groups in Proposition~\ref{redlcs}. We fix $c\ge1$ and a finite set $\Omega$ of indices $u$, each with a \emph{degree} $\deg u\in\{0,\dots,c\}$. All matrices are real $\Omega\times\Omega$ matrices.
+
+For $j\geq0$ let $\Fil_j$ be the space of the matrices $x$ with $x(u,v)=0$ whenever $\deg v<\deg u+j$. For a matrix $x$ let $\gr_j(x)$ be its part of degree $j$, which keeps the entries with $\deg v=\deg u+j$ and has $0$ elsewhere. We have $\Fil_j\Fil_k\subset\Fil_{j+k}$, and $\Fil_j=0$ for $j>c$. If $x\in\Fil_j$ and $y\in\Fil_k$, then $x-\gr_j(x)\in\Fil_{j+1}$ and $\gr_{j+k}(xy)=\gr_j(x)\gr_k(y)$. The set $U=1+\Fil_1$ is a group, and $x^{-1}=\sum_{k\le c}(1-x)^k$ for $x\in U$.
+
+\emph{Dilations.} For $z\in\R$ and $x\in\Fil_0$ let $\delta_zx$ be the matrix with the entries $z^{\deg v-\deg u}x(u,v)$ for $\deg v\ge\deg u$, where $z^0=1$. On $\Fil_0$ the map $\delta_z$ is multiplicative, and $\delta_y\delta_z=\delta_{yz}$. For $x\in\Fil_j$ there is a matrix $\delta_z^{(j)}x\in\Fil_j$, polynomial in $z$, with $\delta_zx=z^j\delta_z^{(j)}x$. Its part of degree $j$ is $\gr_j(x)$ for each $z$, and $\delta^{(j)}_0x=\gr_j(x)$.
+
+\emph{Exponential.} Let $\ex(x)=\sum_{k\le c}x^k/k!$. For $x\in\Fil_1$ this is the exponential series. Hence $\ex((s+t)x)=\ex(sx)\ex(tx)$ for $s,t\in\R$, $\ex(x)\in U$ and $\delta_z\ex(x)=\ex(\delta_zx)$.
+
+Polynomial maps between finite dimensional real vector spaces have their usual meaning. We often use that a polynomial map on $\R^N$ that vanishes on $\Z^N$ is~$0$.
+
+\begin{lemma}\label{tri}
+Let $f:\Fil_1\to U$ be a map such that for all $j\ge1$ and $u,u'\in\Fil_1$
+\begin{equation}\label{star}
+\text{if }u-u'\in\Fil_j,\text{ then }f(u)-f(u')-(u-u')\in\Fil_{j+1}.
+\end{equation}
+Then $f$ is bijective. If $f(u)-f(u')\in\Fil_j$, then $u-u'\in\Fil_j$. The preimage of $x$ is the $c$-th iterate of $T(u)=u-f(u)+x$ at~$0$. So if $f$ is polynomial in $u$ and in further parameters, the preimage is polynomial in $x$ and these parameters.
+\end{lemma}
+\begin{proof}
+$T$ maps $\Fil_1$ to itself, and if $u-u'\in\Fil_j$, then $T(u)-T(u')\in\Fil_{j+1}$. So the $c$-th iterates of $T$ at $T(0)$ and at $0$ differ by an element of $\Fil_{c+1}=0$, and $u=T^c(0)$ is a fixed point, $f(u)=x$. For the second claim use induction on~$j$. If $f(u)-f(u')\in\Fil_{j+1}$ and $u-u'\in\Fil_j$, then $u-u'\in\Fil_{j+1}$ by \eqref{star}. For $j=c+1$ this shows that $f$ is injective.
+\end{proof}
+
+\begin{lemma}\label{log}
+The map $\ex:\Fil_1\to U$ satisfies \eqref{star}. For $j\ge1$ each $x\in1+\Fil_j$ is $\ex(y)$ for a unique $y\in\Fil_1$, the \emph{logarithm} of $x$. We have $y\in\Fil_j$ and $\gr_j(y)=\gr_j(x-1)$.
+\end{lemma}
+\begin{proof}
+Let $x,y\in\Fil_1$ with $x-y\in\Fil_j$. From $x^{k+1}-y^{k+1}=(x^k-y^k)x+y^k(x-y)$ we get $x^{k+1}-y^{k+1}\in\Fil_{j+k}$ by induction. For $k\ge1$ these terms are in $\Fil_{j+1}$. The rest follows from Lemma~\ref{tri}, comparing with $\ex(0)=1$.
+\end{proof}
+
+\begin{lemma}\label{comm}
+Let $\rho:G\to U$ be a homomorphism, $\rho(g)-1\in\Fil_j$ and $\rho(h)-1\in\Fil_k$. Then $\rho([g,h])-1\in\Fil_{j+k}$, and its part of degree $j+k$ is $AB-BA$ with $A=\gr_j(\rho(g)-1)$ and $B=\gr_k(\rho(h)-1)$.
+\end{lemma}
+\begin{proof}
+Let $b=\rho(gh)-\rho(hg)=(\rho(g)-1)(\rho(h)-1)-(\rho(h)-1)(\rho(g)-1)$. Then $\rho([g,h])-1=b\,\rho(g^{-1}h^{-1})$, which is $b$ up to $\Fil_{j+k+1}$.
+\end{proof}
+
+\begin{lemma}\label{conj}
+Let $x\in\Fil_1$ and let $M$ be a linear space of matrices with $xy-yx\in M$ for all $y\in M$. If $y$ is a matrix with $xy-yx\in M$, then $\ex(x)\,y\ex(-x)-y\in M$.
+\end{lemma}
+\begin{proof}
+The map $y\mapsto\ex(x)\,y\ex(-x)$ is the exponential of the nilpotent map $a(y)=xy-yx$, since $a$ is the sum of the commuting nilpotent maps $y\mapsto xy$ and $y\mapsto-yx$. So the difference is a finite sum of terms $a^k(y)/k!$ with $k\ge1$.
+\end{proof}
+
+\section{A representation, and the directions of $S$}\label{s:rep}
+
+From here on $n\ge2$, $F_i$ is the free group on a finite set $\beta_i$ for $i=1,\dots,n$, $D=F_1\times\dots\times F_n$, $c\ge1$, and $S$ is a finitely generated subgroup of $D$ such that the copy of $\gamma_{c+1}(F_i)$ lies in $S$ for each $i$, and the image of $S$ in $F_i\times F_j$ has finite index for all $i\ne j$.
+
+\subsection{The representation}
+A \emph{generator} is a pair $a=(i,x)$ with $x\in\beta_i$. We identify it with the copy of $x$ in~$D$. An index is a pair $(u,k)$, where $u$ is a word of length at most $c$ in all generators, of any factors, and $k\in\{1,\dots,n\}$ is the \emph{block}. Its degree is the length of~$u$. For $a=(i,x)$ let $E_a$ be the matrix that has the entry $1$ in the row $(u,i)$ and the column $(au,i)$, for all $u$ of length less than $c$, and $0$ elsewhere. It raises the degree by exactly~$1$. Let $e_k$ be the diagonal matrix with entries $1$ at the indices of block $k$ and $0$ elsewhere. Then $e_kE_a=E_ae_k$, and this is $E_a$ for $k=i$ and $0$ otherwise. So $E_aE_b=0$ if $a$ and $b$ belong to different factors. Hence there is a homomorphism $\rho:D\to U$ with $\rho(a)=\ex(E_a)$ for each generator~$a$.
+
+\begin{lemma}\label{rho}
+Let $g\in D$.
+\begin{enumerate}
+\item $\rho(g)$ commutes with all $e_k$. The matrix $e_k\rho(g)$ depends only on the coordinate $g_k$. If $\rho(g)=1$, then $\rho$ is trivial on the copy of $g_k$ for each~$k$.
+\item The entries of $\rho(g)$ that raise the degree by $j$ are in $\frac1{j!}\Z$. So all entries are in $\frac1{c!}\Z$.
+\item $\gr_1(\rho(a)-1)=E_a$ for each generator~$a$.
+\item For fixed $i$ and $1\le k\le c$, the products $E_{(i,x_1)}\cdots E_{(i,x_k)}$ with $x_1,\dots,x_k\in\beta_i$ are linearly independent.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) If $a$ is a generator of a factor $i\neq k$, then $e_kE_a=0$ and $e_k\rho(a)=e_k$. The claims follow by writing $g$ as a product. (b) This holds for $\ex(\pm E_a)$, whose part of degree $j$ is $(\pm E_a)^j/j!$. It passes to products in $\Fil_0$, since $j!/(i!(j-i)!)$ is an integer. (c) is clear. (d) In the row $(\emptyset,i)$, where $\emptyset$ is the empty word, the product has exactly one nonzero entry, in the column that belongs to the word $x_k\cdots x_1$ and block~$i$.
+\end{proof}
+
+\subsection{The kernel of the representation}
+The proof of the next proposition shows that $\rho$ sees the nilpotent quotients $F_i/\gamma_{c+1}(F_i)$ up to finite groups. This is a weak form of a theorem of Magnus. We prove what we need with expansions in left-normed commutators, as in the theorem of Dynkin, Specht and Wever. For the classical results see \cite[Chapter~5]{MKS}.
+
+\begin{proposition}\label{ker}
+$S\cap\ker\rho$ has finite index in $\ker\rho$.
+\end{proposition}
+
+Let $F$ be a group. A \emph{character of degree $m\ge1$} is a homomorphism $\chi$ from $\gamma_m(F)$ to an abelian group that is trivial on $\gamma_{m+1}(F)$. It is invariant under conjugation by $F$. We use that $[\gamma_p(F),\gamma_q(F)]\subset\gamma_{p+q}(F)$.
+
+\begin{lemma}\label{chars}
+\begin{enumerate}
+\item Let $\chi$ be a character of degree $p+q$. For $b\in\gamma_q(F)$ the map $x\mapsto\chi([x,b])$ is a character of degree $p$, and $\chi([b,x])=-\chi([x,b])$ for $x\in\gamma_p(F)$. So for $x\in\gamma_p(F)$ the map $b\mapsto\chi([x,b])$ is a character of degree $q$.
+\item Let $\chi$ be a character of degree $p+q+r$, and $u\in\gamma_p(F)$, $x\in\gamma_q(F)$, $b\in\gamma_r(F)$. Then $\chi([u,[x,b]])=\chi([[u,x],b])-\chi([[u,b],x])$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) follows from $[xy,b]=x[y,b]x^{-1}\cdot[x,b]$ and $[b,x]=[x,b]^{-1}$. For (b) apply $\chi$ to the Hall--Witt identity
+\[[[u,x],xbx^{-1}]\cdot[[x,b],bub^{-1}]\cdot[[b,u],uxu^{-1}]=1.\]
+By (a) the value does not change if $xbx^{-1}=[x,b]b$ is replaced by $b$, and similarly in the other factors. So $\chi([[u,x],b])+\chi([[x,b],u])+\chi([[b,u],x])=0$. Use (a) again.
+\end{proof}
+
+Let $F$ be generated by elements $g_b$ with $b$ in a finite set $\beta$. For nonempty words over $\beta$ let $\br b=g_b$ and $\br{lb}=[\br l,g_b]$. So $\br l\in\gamma_k(F)$ if $l$ has length~$k$. For $u\in F$ and $l=b_1\cdots b_k$ let $[u,l]=[\dots[[u,g_{b_1}],g_{b_2}],\dots,g_{b_k}]$.
+
+Let $e_b$, $b\in\beta$, be elements of a ring $A$. A sequence of \emph{leading parts} consists of characters $\lambda_k:\gamma_k(F)\to A$ of degree $k$, for $k\ge1$, such that $\lambda_1(g_b)=e_b$ and $\lambda_{k+1}([x,g_b])=\lambda_k(x)e_b-e_b\lambda_k(x)$ for $x\in\gamma_k(F)$. For $l=b_1\cdots b_k$ let $e_l=e_{b_1}\cdots e_{b_k}$.
+
+\begin{lemma}\label{expand}
+For $k\ge1$ and each $x\in\gamma_k(F)$ there are integers $T_l$, one for each word $l$ of length $k$, such that
+\begin{enumerate}
+\item[(E1)] $\sum T_le_l=\lambda_k(x)$;
+\item[(E2)] $\sum T_l\,\chi([u,l])=\chi([u,x])$ for each $m\geq1$, each $u\in\gamma_m(F)$ and each character $\chi$ of degree $m+k$;
+\item[(E3)] $\sum T_l\,\chi(\br l)=k\,\chi(x)$ for each character $\chi$ of degree~$k$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+We call $T=\sum T_ll$ an \emph{expansion} of $x$. The right hand sides are characters of degree $k$ in $x$, and the left hand sides are additive in $T$. The element $1$ has the expansion~$0$. So if $T$ and $T'$ are expansions of $x$ and $y$, then $T+T'$ is one of $xy$, $-T$ is one of $x^{-1}$, and $T$ is one of $gxg^{-1}$ for $g\in F$. The word $b$ is an expansion of $g_b$. This settles $k=1$.
+
+Let $x\in\gamma_k(F)$ have the expansion $T$. \emph{We claim that $\sum T_l(lb-bl)$ is an expansion of $[x,g_b]$.} (E1) is clear.
+
+(E2) Let $u\in\gamma_m(F)$ and let $\chi$ have degree $m+k+1$. By (E2) for $T$ and the character $y\mapsto\chi([y,g_b])$ we have $\sum T_l\,\chi([u,lb])=\chi([[u,x],g_b])$. Since $[u,bl]=[[u,g_b],l]$, (E2) for $T$ and $[u,g_b]$ gives $\sum T_l\,\chi([u,bl])=\chi([[u,g_b],x])$. The difference is $\chi([u,[x,g_b]])$ by Lemma~\ref{chars}(b).
+
+(E3) Let $\chi$ have degree $k+1$. By (E3) for $T$ and the character $y\mapsto\chi([y,g_b])$ we have $\sum T_l\,\chi(\br{lb})=k\,\chi([x,g_b])$. Since $\br{bl}=[g_b,l]$, (E2) for $T$ and $u=g_b$ gives $\sum T_l\,\chi(\br{bl})=\chi([g_b,x])=-\chi([x,g_b])$. The difference is $(k+1)\chi([x,g_b])$.
+
+The group $\gamma_{k+1}(F)$ is generated by the commutators $[y,z]$ with $y\in\gamma_k(F)$ and $z\in F$. By $[y,zw]=[y,z]\cdot z[y,w]z^{-1}$ and $[y,z^{-1}]=z^{-1}[y,z]^{-1}z$, expansions of $[y,z]$ can be built from the case $z=g_b$.
+\end{proof}
+
+\begin{lemma}\label{relind}
+Suppose that for $1\le k\le c$ the products $e_l$, $l$ a word of length $k$, are linearly independent over $\Z$. Let $K$ be a subgroup of $F$ such that $\lambda_k$ is trivial on $K\cap\gamma_k(F)$ for $1\le k\le c$. Then $K\cap\gamma_{c+1}(F)$ has finite index in~$K$.
+\end{lemma}
+\begin{proof}
+Let $1\le k\le c$ and $x\in K\cap\gamma_k(F)$, with expansion $T$. By (E1) $T=0$. By (E3) for the quotient map $\gamma_k(F)\to\gamma_k(F)/\gamma_{k+1}(F)$ we get $x^k\in\gamma_{k+1}(F)$. So the image of $K\cap\gamma_k(F)$ in this quotient consists of elements killed by~$k$. The quotient is an abelian group generated by the finitely many classes of the $\br l$ with $l$ of length~$k$. This follows by induction on~$k$, since modulo $\gamma_{k+2}(F)$ the commutator $[y,z]$ with $y\in\gamma_k(F)$ and $z\in F$ is multiplicative in both arguments, and trivial for $y\in\gamma_{k+1}(F)$. So the quotient has only finitely many elements killed by~$k$. Multiply the indices for $k=1,\dots,c$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{ker}]
+Fix $i$, and let $r:F_i\to U$ be $\rho$ on the copy of~$F_i$. The elements $x$ with $r(x)-1\in\Fil_k$ form a subgroup, on which $\gr_k(r(x)-1)$ is additive, because $r(xy)-1=(r(x)-1)+(r(y)-1)+(r(x)-1)(r(y)-1)$. So by Lemma~\ref{comm} and induction, $r(x)-1\in\Fil_k$ for $x\in\gamma_k(F_i)$. By Lemmas~\ref{comm} and~\ref{rho}(c) the maps $\lambda_k(x)=\gr_k(r(x)-1)$ are leading parts, for the elements $E_{(i,x)}$, $x\in\beta_i$. By Lemma~\ref{rho}(d) their products are independent. So by Lemma~\ref{relind} $\ker r\cap\gamma_{c+1}(F_i)$ has finite index in $\ker r$. By Lemma~\ref{rho}(a) $\ker\rho$ is contained in the product of the groups $\ker r$ for $i=1,\dots,n$. So the intersection of $\ker\rho$ with the product of the $\gamma_{c+1}(F_i)$ has finite index in $\ker\rho$, and this product lies in~$S$.
+\end{proof}
+
+\subsection{Labels and the space $L$}\label{ss:lie}
+A \emph{label} is a pair $(i,l)$, where $l$ is a nonempty word of length at most $c$ in $\beta_i$. Its element is the copy of the left-normed commutator $\br l$ in the free generators of $F_i$, its factor is $i$, and its weight is the length $\abs l$. There are finitely many labels.
+
+Since $\br l\in\gamma_{\abs l}(F_i)$, we have $\rho(\br l)-1\in\Fil_{\abs l}$. Let $\lead(i,l)=\gr_{\abs l}(\rho(\br l)-1)$. By Lemma~\ref{comm}
+\[\lead(i,x)=E_{(i,x)},\qquad\lead(i,lx)=\lead(i,l)E_{(i,x)}-E_{(i,x)}\lead(i,l).\]
+For $\abs l>c$ the same definition gives~$0$. Let $L$ be the real span of all $\lead(i,l)$. It is spanned by homogeneous elements, so it contains $\gr_k(Y)$ and $\delta_zY$ for $Y\in L$. Let $N$ be the diagonal matrix with the entry $\deg u$ at the index~$u$.
+
+\begin{lemma}\label{lie}
+\begin{enumerate}
+\item $e_k\lead(i,l)$ is $\lead(i,l)$ for $k=i$ and $0$ otherwise.
+\item For $g\in D$ we have $\rho(g)L\rho(g)^{-1}\subset L$ and $\rho(g)N\rho(g)^{-1}-N\in L$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) follows from Lemma~\ref{rho}(a). For (b) we first show that $E_aY-YE_a\in L$ for each generator $a$ and $Y\in L$. Let $Y=\lead(i,l)$. If $a=(i,x)$, this is $-\lead(i,lx)$. If $a$ belongs to a factor $j\neq i$, then $E_aY=E_ae_jY=0$ and $YE_a=Ye_jE_a=0$, since $Y$ commutes with~$e_j$. By Lemma~\ref{conj} $L$ is stable under conjugation by $\ex(\pm E_a)$. Further $E_aN-NE_a=E_a\in L$, since $E_a$ raises the degree by~$1$. By Lemma~\ref{conj} $\ex(\pm E_a)N\ex(\mp E_a)-N\in L$. Both properties pass to products, because $\rho(gh)N\rho(gh)^{-1}-N=\rho(g)\bigl(\rho(h)N\rho(h)^{-1}-N\bigr)\rho(g)^{-1}+\rho(g)N\rho(g)^{-1}-N$.
+\end{proof}
+
+Let $V$ be the real span of all matrices $\gr_k(\rho(s)-1)$ with $k\ge1$, $s\in S$ and $\rho(s)-1\in\Fil_k$. These are the directions of~$S$. The next lemma is the only place in the construction of the height model where the finite index on pairs is used.
+
+\begin{lemma}\label{two}
+Let $i\ne j$. For each $Y\in L$ there is $v\in V$ with $e_iv=e_iY$ and $e_jv=e_jY$.
+\end{lemma}
+\begin{proof}
+It is enough to take $Y=\lead(k,l)$. If $k$ is neither $i$ nor $j$, take $v=0$. By symmetry let $k=i$. \emph{We claim that there are $s\in S$ and $q\ne0$ with $\rho(s)-1\in\Fil_{\abs l}$ such that $A=\gr_{\abs l}(\rho(s)-1)$ satisfies $e_iA=q\lead(i,l)$ and $e_jA=0$.} Then $v=A/q$ is as required.
+
+Let $l=x$ have length~$1$. The image of $S$ in $F_i\times F_j$ has finite index, so it contains $(x^m,1)$ for some $m\ge1$. Take $s\in S$ with $s_i=x^m$ and $s_j=1$. By Lemma~\ref{rho}, and since $\gr_1(\rho(g)-1)$ is additive in $g$, $e_iA=mE_{(i,x)}$ and $e_jA=0$. For a word $lx$ let $s$ and $q$ belong to $l$, and $t$ and $r$ to $x$. By Lemma~\ref{comm} the commutator $[s,t]\in S$ has the leading part $AB-BA$, where $A$ and $B$ are those of $s$ and~$t$. Since $e_i$ and $e_j$ commute with $A$ and $B$, $e_i(AB-BA)=qr\lead(i,lx)$ and $e_j(AB-BA)=0$.
+\end{proof}
+
+\section{Coordinates and heights}\label{s:coord}
+
+\subsection{Elements of $S$ with a given leading part}
+For $1\le k\le c$ let $V_k(\Z)$ be the set of the matrices $\gr_k(\rho(s)-1)$ with $s\in S$ and $\rho(s)-1\in\Fil_k$. It is an additive group, because $\rho(st)-1=(\rho(s)-1)+(\rho(t)-1)+(\rho(s)-1)(\rho(t)-1)$ and $\rho(s^{-1})-1=-\rho(s^{-1})(\rho(s)-1)$. Its entries are in $\frac1{c!}\Z$. So it is a lattice in its real span, and it has a $\Z$-basis that is linearly independent over~$\R$. Let $\alpha$ be the disjoint union of these bases for $k=1,\dots,c$. For $a\in\alpha$ we have
+\begin{itemize}
+\item its degree $d_a\in\{1,\dots,c\}$,
+\item an element $s_a\in S$ with $\rho(s_a)-1\in\Fil_{d_a}$ whose leading part $\gr_{d_a}(\rho(s_a)-1)$ is the basis element~$a$,
+\item the logarithm $Y_a\in\Fil_{d_a}$ of $\rho(s_a)$, so $\ex(Y_a)=\rho(s_a)$,
+\item the basis element itself, $v_a=\gr_{d_a}(Y_a)$, by Lemma~\ref{log}.
+\end{itemize}
+All $v_a$ together are a basis of~$V$. For each $a$ choose a linear form $\varphi_a$ on the space of matrices with $\varphi_a(v_a)=1$, $\varphi_a(v_b)=0$ for $b\ne a$, and $\varphi_a(x)=\varphi_a(\gr_{d_a}(x))$ for all~$x$.
+
+\subsection{Coordinates at scale $z$}
+Let $W$ be the space of the $w\in\Fil_1$ with $\varphi_a(w)=0$ for all~$a$. For $u\in\Fil_1$ let $\pi(u)=u-\sum\varphi_a(u)v_a\in W$. So $\Fil_1=V\oplus W$. If $u\in\Fil_j$ with $j\geq1$, then $\pi(u)\in\Fil_j$. The space $W$ is stable under $\delta_z$ and under $\gr_k$ for $k\ge1$, because each $\varphi_a$ depends on one degree only.
+
+For $z\in\R$ and $t\in\R^\alpha$ let $\sigma_z(t)$ be the product of the matrices $\ex(t_a\delta_z^{(d_a)}Y_a)$, $a\in\alpha$, in a fixed order.
+
+\begin{lemma}\label{sigsub}
+Let $t,t'\in\R^\alpha$ with $t_a=t'_a$ whenever $d_a<j$. Then $\sigma_z(t)-\sigma_z(t')\in\Fil_j$, and it is $\sum(t_a-t'_a)v_a$ up to an element of $\Fil_{j+1}$.
+\end{lemma}
+\begin{proof}
+If $a,a',b,b'\in U$ and $a-a',b-b'\in\Fil_j$, then
+\begin{equation}\label{prod}
+ab-a'b'=(a-a')+(b-b')+(a-a')(b-1)+(a'-1)(b-b'),
+\end{equation}
+and the last two terms are in $\Fil_{j+1}$. So up to $\Fil_{j+1}$ the difference of two products is the sum of the differences of the factors. By Lemma~\ref{log} the difference of the factors for $a$ is $(t_a-t'_a)\delta_z^{(d_a)}Y_a$ up to $\Fil_{j+1}$. For $d_a\ge j$ we may replace $\delta_z^{(d_a)}Y_a$ by its part $v_a$ of degree~$d_a$. This argument needs $j\ge1$. For $j=0$ the claim follows from the case $j=1$.
+\end{proof}
+
+\begin{lemma}\label{coord}
+For each $z$, each $x\in U$ is $\sigma_z(t)(1+w)$ with unique $t\in\R^\alpha$ and $w\in W$. We write $P_z(x)=w$. The map $P_z(x)$ is polynomial in $(z,x)$, and $P_z(1+w)=w$ for $w\in W$.
+\end{lemma}
+\begin{proof}
+The map $\Phi_z(u)=\sigma_z((\varphi_a(u))_a)\,(1+\pi(u))$ satisfies \eqref{star}: let $u-u'\in\Fil_j$. Then $\varphi_a(u)=\varphi_a(u')$ for $d_a<j$. By Lemma~\ref{sigsub} and \eqref{prod}, up to $\Fil_{j+1}$ the matrix $\Phi_z(u)-\Phi_z(u')$ is $\sum(\varphi_a(u)-\varphi_a(u'))v_a+\pi(u)-\pi(u')=u-u'$. The pairs $(t,w)$ correspond to the $u\in\Fil_1$ by $u=\sum t_av_a+w$. Use Lemma~\ref{tri}.
+\end{proof}
+
+\begin{lemma}\label{closed}
+\begin{enumerate}
+\item $\rho(S)=\{\sigma_1(m):m\in\Z^\alpha\}$.
+\item The set $\{\sigma_1(t):t\in\R^\alpha\}$ is closed under multiplication.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) As $\delta_1^{(d_a)}Y_a=Y_a$ and $\ex(mY_a)=\rho(s_a^m)$, $\sigma_1(m)$ is in $\rho(S)$ for $m\in\Z^\alpha$. Conversely let $g\in S$. We find for $j=1,\dots,c+1$ some $m\in\Z^\alpha$ with $\rho(g)-\sigma_1(m)\in\Fil_j$. For $j=1$ take $m=0$. Suppose we have $m$ for $j\le c$, and let $\sigma_1(m)=\rho(h)$ with $h\in S$. Then $\rho(h^{-1}g)-1\in\Fil_j$, and its part of degree $j$ is in $V_j(\Z)$. So it is $\sum m'_av_a$ with integers $m'_a$ that are $0$ unless $d_a=j$. Up to $\Fil_{j+1}$, both $\rho(g)-\rho(h)=\rho(h)(\rho(h^{-1}g)-1)$ and $\sigma_1(m+m')-\sigma_1(m)$ are equal to $\sum m'_av_a$. So $m+m'$ works for $j+1$.
+
+(b) The matrix $P_1(\sigma_1(t)\sigma_1(t'))$ is polynomial in $(t,t')$. For integral $t,t'$ it is $0$ by (a). So it is $0$ for all $t,t'$.
+\end{proof}
+
+\begin{lemma}\label{P}
+Let $x\in U$ and $t\in\R^\alpha$.
+\begin{enumerate}
+\item $\delta_z\sigma_1(t)=\sigma_z(t')$ with $t'_a=z^{d_a}t_a$. So for $z\ne0$ each $\sigma_z(t)$ is $\delta_z\sigma_1(t'')$ for some~$t''$.
+\item $P_z(\delta_zx)=\delta_zP_1(x)$.
+\item $P_z(\sigma_z(t)x)=P_z(x)$ for $z\ne0$.
+\item $P_1(\rho(s)x)=P_1(x)$ for $s\in S$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) We have $\delta_z\ex(t_aY_a)=\ex(z^{d_a}t_a\delta_z^{(d_a)}Y_a)$. (b) Write $x=\sigma_1(t)(1+w)$ and apply $\delta_z$, using that $\delta_zw\in W$. (c) Write $x=\sigma_z(t')(1+w)$. By (a) and Lemma~\ref{closed}(b) $\sigma_z(t)\sigma_z(t')$ is again some $\sigma_z(t'')$. (d) follows from (c) and Lemma~\ref{closed}(a).
+\end{proof}
+
+The \emph{height} of $g\in D$ is $h(g)=P_1(\rho(g))\in W$.
+
+\begin{proposition}\label{cosets}
+For each $K$ the $g\in D$ for which all entries of $h(g)$ have size at most $K$ lie in finitely many cosets~$Sg$.
+\end{proposition}
+\begin{proof}
+\step{For each $g\in D$ there are $s\in S$ and $t\in[0,1]^\alpha$ with $\rho(s^{-1}g)=\sigma_1(t)(1+h(g))$.} We find for $j=0,1,\dots,c+1$ some $s\in S$ and $t\in\R^\alpha$ with this equation and $0\le t_a\le1$ for $d_a<j$. For $j=0$ take $s=1$. For the step let $m_a=\lfloor t_a\rfloor$ for $d_a=j$ and $m_a=0$ otherwise, and let $q\in S$ with $\rho(q)=\sigma_1(m)$. By Lemma~\ref{closed} $\rho(q)^{-1}\sigma_1(t)=\sigma_1(t')$ for some $t'$, so $\rho((sq)^{-1}g)=\sigma_1(t')(1+h(g))$. By Lemma~\ref{sigsub}, $\rho(q)-1$ is in $\Fil_j$ and equal to $\sum m_av_a$ up to $\Fil_{j+1}$. So the same holds for
+\[\sigma_1(t)-\sigma_1(t')=(\rho(q)-1)\sigma_1(t').\]
+By Lemma~\ref{tri}, applied to the map $\Phi_1$ from the proof of Lemma~\ref{coord}, $t_a=t'_a$ for $d_a<j$. By Lemma~\ref{sigsub} $t_a-t'_a=m_a$ for $d_a=j$. So $t'_a$ is the fractional part of $t_a$ for these~$a$.
+
+\step{Conclusion.} If the entries of $h(g)$ have size at most $K$, then $\rho(s^{-1}g)$ lies in a compact set that depends only on~$K$. Its entries are in $\frac1{c!}\Z$, so there are only finitely many possible matrices $\rho(s^{-1}g)$. For each of them choose one $g_1\in D$ with this image. Then $s^{-1}gg_1^{-1}\in\ker\rho$ for one of the finitely many~$g_1$. By Proposition~\ref{ker} $\ker\rho$ is covered by finitely many cosets of $S\cap\ker\rho$. So $Sg=Sfg_1$ for one of finitely many $f$ and~$g_1$.
+\end{proof}
+
+\section{Three factors, and the end of the proof}\label{s:three}
+
+\subsection{A closed group}
+Let $\Good$ be the set of the $x\in U$ that commute with all $e_k$ and satisfy $xLx^{-1}\subset L$ and $xNx^{-1}-N\in L$. Since $x^{-1}$ is polynomial in $x$, this is a closed set.
+
+\begin{lemma}\label{good}
+\begin{enumerate}
+\item $\rho(D)\subset\Good$, and $\Good$ is a group. For $z\ne0$, $\delta_z$ maps $\Good$ to itself.
+\item If $Y\in\Fil_1$ and $\ex(mY)\in\Good$ for all $m\in\Z$, then $\ex(tY)\in\Good$ for all $t\in\R$.
+\item Let $z\ne0$. Then $\sigma_z(t)\in\Good$ for all $t$. If $x\in\Good$, then $1+P_z(x)\in\Good$.
+\item If $x\in\Good$, $k\ge1$ and $x-1\in\Fil_k$, then $\gr_k(x-1)\in L$. In particular $V\subset L$.
+\end{enumerate}
+\end{lemma}
+\begin{proof}
+(a) The first claim is Lemmas~\ref{rho}(a) and~\ref{lie}(b). For products use $xyN(xy)^{-1}-N=x(yNy^{-1}-N)x^{-1}+(xNx^{-1}-N)$. Conjugation by $x\in\Good$ is an injective linear map of $L$ to itself, so it is onto, and $x^{-1}Lx\subset L$. Further $x^{-1}Nx-N=-x^{-1}(xNx^{-1}-N)x$. Finally $\delta_z$ is multiplicative on $\Fil_0$, fixes $e_k$ and $N$, and maps $L$ onto~$L$.
+
+(b) For $x=\ex(tY)$ the matrices $xe_k-e_kx$, $xZx^{-1}$ for $Z\in L$, and $xNx^{-1}-N$ are polynomial in~$t$. For all integers $t$ the first is $0$ and the others are in~$L$. So this holds for all real~$t$.
+
+(c) By (a) and (b) $\ex(tY_a)\in\Good$ for real $t$, so $\sigma_1(t)\in\Good$, and $\sigma_z(t)\in\Good$ by Lemma~\ref{P}(a). And $1+P_z(x)=\sigma_z(t)^{-1}x$ for some~$t$.
+
+(d) The matrix $xN-Nx$ has the entries $(\deg v-\deg u)(x-1)(u,v)$. So it is in $\Fil_k$, and its part of degree $k$ is $k\gr_k(x-1)$. The matrix $xNx^{-1}-N=(xN-Nx)x^{-1}$ has the same part of degree~$k$. It is in $L$, and $L$ contains the homogeneous parts of its elements. For the last claim take $x=\rho(s)$ with $s\in S$.
+\end{proof}
+
+\subsection{Three factors}
+For matrices let $\ip xy$ be the sum of the products of their entries. Parts of different degrees are orthogonal.
+
+\begin{lemma}\label{Pzero}
+$P_0(\ex(tv_a)x)=P_0(x)$ for $a\in\alpha$, $t\in\R$ and $x\in U$.
+\end{lemma}
+\begin{proof}
+The matrix $P_z(\ex(t\delta_z^{(d_a)}Y_a)x)-P_z(x)$ is polynomial in~$z$. For $z\ne0$ it is $0$ by Lemma~\ref{P}(c). So it is $0$ for $z=0$, and $\delta_0^{(d_a)}Y_a=v_a$.
+\end{proof}
+
+\begin{proposition}\label{three}
+Let $w\ne0$ be in $W$ with $1+w\in\Good$. For each label $b$ let $r_b$ be the derivative at $t=0$ of $\ip w{P_0((1+w)\ex(t\lead b))}$. Then there are labels of three different factors with $r_b\ne0$.
+\end{proposition}
+\begin{proof}
+Let $x=1+w$, and let $\ell$ be the derivative at $x$ of the polynomial map $y\mapsto\ip w{P_0(y)}$ on $U=1+\Fil_1$. It is a linear form on $\Fil_1$ with the following properties.
+\begin{enumerate}
+\item[(i)] $\ell(Z)=\ip wZ$ for $Z\in W$, since $P_0(1+w+tZ)=w+tZ$.
+\item[(ii)] $\ell(vx)=0$ for $v\in V$, by Lemma~\ref{Pzero}.
+\item[(iii)] $\ell(x\lead b)=r_b$ for each label~$b$.
+\end{enumerate}
+Suppose that the labels with $r_b\neq0$ belong to at most two factors. Since $n\ge2$, there are $i\ne j$ such that $r_b=0$ for all labels $b$ of other factors. Let $e=1-e_i-e_j$. By Lemma~\ref{lie}(a) $e\lead b$ is $\lead b$ if the factor of $b$ is neither $i$ nor $j$, and $0$ otherwise. So by~(iii)
+\begin{enumerate}
+\item[(iv)] $\ell(x\,eY)=0$ for all $Y\in L$.
+\end{enumerate}
+
+Let $X=xNx^{-1}-N$. It is in $L$, since $x\in\Good$. By Lemma~\ref{two} there is $v\in V$ with $e_iv=e_iX$ and $e_jv=e_jX$, and $v\in L$ by Lemma~\ref{good}(d). So $Y=x^{-1}(X-v)x$ is in $L$. Since $x$ commutes with $e_i$ and $e_j$, we have $e_iY=0$ and $e_jY=0$. So $eY=Y$, and by (iv) $\ell((X-v)x)=\ell(xY)=0$. With (ii) we get $\ell(Xx)=0$.
+
+On the other hand $Xx=xN-Nx=wN-Nw$ has the entries $(\deg v-\deg u)\,w(u,v)$, so $\gr_k(Xx)=k\gr_k(w)$ for all~$k$. As each $\varphi_a$ depends on one degree only, $Xx$ is in $W$ together with~$w$. By~(i)
+\[0=\ell(Xx)=\ip w{Xx}=\sum_{u,v}(\deg v-\deg u)\,w(u,v)^2.\]
+Since $w\in\Fil_1$, all terms are $\ge0$, and $w=0$. This is a contradiction.
+\end{proof}
+
+\subsection{The height model}
+
+\begin{lemma}\label{fill}
+Let $p$ be a path from $1$ of letters $a^{\pm1}$, $a$ a generator, with value $1$ in~$D$. Then $p$ is $\abs p^2$-homotopic to the empty path, by swaps of letters of different factors at vertices that are values of paths of at most $\abs p$ such letters.
+\end{lemma}
+\begin{proof}
+Use induction on $\abs p$. Let $p$ be nonempty, and let $i$ be the factor of its first letter. The word that consists of the letters of $p$ of the factor $i$ is nonempty and trivial in $F_i$, so it contains neighbours $x,x^{-1}$. In $p$ there are only letters of other factors between them, $p=p_1xp_2x^{-1}p_3$. Move $x$ past $p_2$ and cancel. This takes $\abs{p_2}\le\abs p-2$ swaps, each at the value of a path of at most $\abs p$ letters. The path $p_1p_2p_3$ has length $\abs p-2$ and value~$1$, and $(\abs p-2)+(\abs p-2)^2\le\abs p^2$.
+\end{proof}
+
+\begin{theorem}\label{model}
+The group $S$ has a height model with finitely many labels and a space $W$ of finite dimension.
+\end{theorem}
+\begin{proof}
+The labels are those of Section~\ref{ss:lie}. The space is $W$ with the inner product $\ip{\,}{\,}$, $\dil_s=\delta_s$, and $h(g)=P_1(\rho(g))$. For a label $b$ of weight $d$ let $Y_b\in\Fil_d$ be the logarithm of $\rho(\el(b))$, so $\gr_d(Y_b)=\lead b$ by Lemma~\ref{log}. Let
+\[\flow_b(z,t,w)=P_z\bigl((1+w)\ex(t\,\delta_z^{(d)}Y_b)\bigr),\]
+and let $\vel_b(z,w)$ be its derivative in $t$ at $t=0$. We check the rules.
+
+(H1) The labels of weight $1$ are the generators, which generate $D$, and labels of different factors commute. The rest is Lemma~\ref{fill}.
+
+(H2) An entry of $w\in W$ that raises the degree by $j$ is multiplied by $s^j$, and $1\le j\le c$ for the nonzero entries.
+
+(H3) $h(1)=P_1(1)=0$, $h(sg)=h(g)$ for $s\in S$ is Lemma~\ref{P}(d), and the last part is Proposition~\ref{cosets}.
+
+(H4) The flow is polynomial in $(z,t,w)$, so the flow and the velocity are continuous. We have $\flow_b(z,0,w)=P_z(1+w)=w$. For $z\ne0$ and $x,y\in U$
+\begin{equation}\label{mulr}
+P_z\bigl((1+P_z(x))y\bigr)=P_z(xy),
+\end{equation}
+because $x=\sigma_z(t)(1+P_z(x))$ for some $t$, and Lemma~\ref{P}(c). So \[\flow_b(z,s+t,w)=\flow_b(z,t,\flow_b(z,s,w)),\] and the derivative at the time $t$ is the velocity at the point $\flow_b(z,t,w)$.
+
+(H5) Let $z=1/R$. By Lemma~\ref{P}(b) $h_R(g)=\delta_zP_1(\rho(g))=P_z(\delta_z\rho(g))$. For $k\in\Z$ we have $\delta_z\rho(\el(b)^k)=\delta_z\ex(kY_b)=\ex(kz^d\delta_z^{(d)}Y_b)$. So \eqref{mulr} gives
+\[h_R(g\el(b)^k)=P_z\bigl(\delta_z\rho(g)\ex(kz^d\delta_z^{(d)}Y_b)\bigr)=P_z\bigl((1+h_R(g))\ex(kz^d\delta_z^{(d)}Y_b)\bigr)=\flow_b(z,kz^d,h_R(g)).\]
+
+(H6) Let $Y$ be the set of the $w\in W$ with $1+w\in\Good$. It is closed. For $z=1/R$ we have $\delta_z\rho(g)\in\Good$ by Lemma~\ref{good}(a), so $1+h_R(g)=1+P_z(\delta_z\rho(g))\in\Good$ by Lemma~\ref{good}(c).
+
+(H7) As $\delta_0^{(d)}Y_b=\lead b$, we have $\flow_b(0,t,w)=P_0((1+w)\ex(t\lead b))$. So the number $r_b$ of Proposition~\ref{three} is $\ip w{\vel_b(0,w)}$. Take three labels of different factors with $r_b\ne0$, and for each of them the sign $e$ with $er_b<0$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{pairs}]
+By Proposition~\ref{redlcs} it is enough to treat the groups $S$ fixed in Section~\ref{s:rep}. By Theorem~\ref{model} they have a height model, and Theorem~\ref{hm} applies.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{main}]
+By Proposition~\ref{redfull} we may assume that $S$ is a finitely presented full subdirect subgroup of a product of finitely generated nonabelian free groups. By Proposition~\ref{fip} its image in each product of two factors has finite index, and $S$ is finitely generated, since it is finitely presented. So Theorem~\ref{pairs} applies.
+\end{proof}
+
+\section{The formal proof}\label{s:lean}
+
+The Lean code uses Lean~4.37.0, mathlib~4.37.0 and Tau Ceti~4.37.0. We refer to it at commit \texttt{fa8542b} of the repository. The two main theorems are stated as follows.
+\begin{small}
+\begin{verbatim}
+theorem hasPolynomialDehnFunction {n : ℕ} {F : Fin n → Type*}
+    [∀ i, Group (F i)] [∀ i, IsFreeGroup (F i)]
+    (S : Subgroup (∀ i, F i)) (hfp : Group.IsFinitelyPresented S) :
+    HasPolynomialDehnFunction S
+
+theorem theoremB {n : ℕ} {F : Fin n → Type*}
+    [∀ i, Group (F i)] [∀ i, IsFreeGroup (F i)]
+    (S : Subgroup (∀ i, F i)) (hfg : Group.FG S)
+    (hpairs : PairwiseFiniteIndex S) :
+    Group.IsFinitelyPresented S ∧ HasPolynomialDehnFunction S
+\end{verbatim}
+\end{small}
+The statements use three definitions that are not in the libraries.
+\begin{small}
+\begin{verbatim}
+def FillsWithin {G : Type*} [Group G] {α : Type*}
+    (P : Group.Presentation G α) (w : FreeGroup α) (k : ℕ) : Prop :=
+  ∃ l : List (FreeGroup α), l.length ≤ k ∧
+    (∀ r ∈ l, r ∈ Group.conjugatesOfSet (P.rel ∪ P.rel⁻¹)) ∧
+    l.prod = w
+
+def HasPolynomialDehnFunction (G : Type*) [Group G] : Prop :=
+  ∃ (m : ℕ) (P : Group.Presentation G (Fin m)), P.rel.Finite ∧
+    ∃ C d : ℕ, ∀ w : FreeGroup (Fin m), P.lift w = 1 →
+      FillsWithin P w (C * w.norm ^ d + C)
+
+def PairwiseFiniteIndex {n : ℕ} {F : Fin n → Type*}
+    [∀ i, Group (F i)] (S : Subgroup (∀ i, F i)) : Prop :=
+  ∀ i j : Fin n, i ≠ j →
+    (S.map ((Pi.evalMonoidHom F i).prod (Pi.evalMonoidHom F j))).FiniteIndex
+\end{verbatim}
+\end{small}
+So \texttt{FillsWithin P w k} says that $w$ is a product of at most $k$ conjugates of relators of $P$ or their inverses, and \texttt{w.norm} is the length of the reduced word. The definition of a polynomially bounded Dehn function asks for one finite presentation. Lemma~\ref{change}, which is also formalized, shows that every presentation with finitely many generators has such a bound. The number of factors is a natural number $n$, and the ranks of the free groups are arbitrary.
+
+Lean reports that the theorems depend only on its three standard axioms, which are \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. The tool Comparator has compared the two theorems and Lemma~\ref{change} with separate copies of the statements, and has checked the proofs with six proof checkers, two of which are versions of Lean's own kernel. A few general facts are taken from the libraries, such as the Nielsen--Schreier theorem and $[\gamma_p(F),\gamma_q(F)]\subset\gamma_{p+q}(F)$. The formal proof numbers the lower central series from~$0$. The following table lists the main Lean statements for each step. Parts that are easy, or that are proved inside other lemmas, are not listed. All names are in the namespace \texttt{DehnSPF}.
+
+\begin{center}\small
+\begin{longtable}{ll}
+\toprule
+This paper & Lean \\
+\midrule
+\endhead
+\bottomrule
+\endfoot
+Lemma~\ref{change} & \texttt{HasPolynomialDehnFunction.presentation} \\
+Lemma~\ref{finind} & \texttt{HasPolynomialDehnFunction.of\_finiteIndex}, \texttt{.prod} \\
+Lemma~\ref{split} & \texttt{split\_factor} \\
+Proposition~\ref{redfull} & \texttt{hasPolynomialDehnFunction\_of\_fullSubdirect} \\
+Proposition~\ref{fip} & \texttt{pairwiseFiniteIndex} \\
+Lemma~\ref{normal} & \texttt{Pairs.finiteIndex\_of\_fg\_normal}, \texttt{Pairs.exists\_cyclicallyReduced} \\
+Lemma~\ref{kernel} & \texttt{Pairs.fg\_ker} \\
+Proposition~\ref{redlcs} & \texttt{hasPolynomialDehnFunction\_of\_nilpotent'} \\
+Lemma~\ref{subst} & \texttt{Homot.subst} \\
+Lemma~\ref{cut} & \texttt{Homot.cut\_iterate} \\
+Proposition~\ref{push} & \texttt{PushData.face}, \texttt{PushData.push} \\
+Definition~\ref{d:hm} & \texttt{HeightModel} \\
+Theorem~\ref{hm} & \texttt{HeightModel.hasPolynomialDehnFunction} \\
+Lemma~\ref{unif} & \texttt{HeightModel.exists\_cell\_small}, \texttt{.exists\_step\_bound}, \texttt{.exists\_descent} \\
+Lemma~\ref{shifts} & \texttt{HeightModel.exists\_shifts} \\
+Lemma~\ref{near} & \texttt{HeightModel.push\_near} \\
+Proposition~\ref{round} & \texttt{HeightModel.push\_list}, \texttt{HeightModel.round} \\
+Proposition~\ref{bounded} & \texttt{HeightModel.exists\_first\_fill}, \texttt{HeightModel.exists\_bounded\_fill} \\
+Lemma~\ref{tri} & \texttt{solve}, \texttt{Tri.injective}, \texttt{isPoly\_solve} \\
+Lemma~\ref{log} & \texttt{tri\_ex}, \texttt{exists\_ex\_eq} \\
+Lemma~\ref{comm} & \texttt{comp\_commutator} \\
+Lemma~\ref{conj} & \texttt{ex\_conj\_sub\_mem} \\
+Lemma~\ref{rho} & \texttt{FreeProduct.}$\rho$\texttt{\_block}, \texttt{FreeProduct.}$\rho$\texttt{\_integral}, \texttt{FreeProduct.eq\_zero\_of\_evalT} \\
+Proposition~\ref{ker} & \texttt{FreeProduct.relIndex\_ne\_zero} \\
+Lemma~\ref{chars} & \texttt{IsChar.bracket\_right}, \texttt{IsChar.jacobi} \\
+Lemma~\ref{expand} & \texttt{Expands.exists\_expands} \\
+Lemma~\ref{relind} & \texttt{IsLead.pow\_mem}, \texttt{IsLead.relIndex\_ne\_zero} \\
+Lemma~\ref{lie} & \texttt{FreeProduct.conj\_mem\_lie}, \texttt{FreeProduct.deriv\_mem\_lie} \\
+Lemma~\ref{two} & \texttt{FreeProduct.exists\_pair}, \texttt{FreeProduct.rep} \\
+Lemma~\ref{sigsub} & \texttt{Lifts.sig\_sub} \\
+Lemma~\ref{coord} & \texttt{Lifts.tri\_Phi}, \texttt{Lifts.exists\_eq}, \texttt{Lifts.isPoly\_P} \\
+Lemma~\ref{closed} & \texttt{Lifts.sig\_int}, \texttt{Lifts.exists\_int}, \texttt{Lifts.sig\_mul\_sig} \\
+Lemma~\ref{P} & \texttt{Lifts.P\_dilM}, \texttt{Lifts.P\_sig\_mul\_left}, \texttt{Lifts.P\_}$\rho$\texttt{\_mul} \\
+Proposition~\ref{cosets} & \texttt{Lifts.exists\_reduced}, \texttt{Lifts.finite\_cosets} \\
+Lemma~\ref{good} & \texttt{Rep.Good.mul}, \texttt{.ex\_smul}, \texttt{.comp\_mem\_L}, \texttt{Lifts.good\_P} \\
+Lemma~\ref{Pzero} & \texttt{Lifts.P\_zero\_ex\_mul} \\
+Proposition~\ref{three} & \texttt{Lifts.exists\_three} \\
+Lemma~\ref{fill} & \texttt{fill\_of\_projections} \\
+Theorem~\ref{model} & \texttt{Lifts.model}, \texttt{FreeProduct.rep} \\
+Theorem~\ref{pairs} & \texttt{theoremB} \\
+Theorem~\ref{main} & \texttt{hasPolynomialDehnFunction} \\
+\end{longtable}
+\end{center}
+
+\subsection*{Use of AI tools}
+This work was done with AI systems: Claude Opus~5.6 by Anthropic (in Claude Code) and GPT-6.3 Astra by OpenAI (in Codex), called Astra below. Astra sketched the pushing argument for abelian quotients, and Claude wrote it out. Starting from that text, Astra found the extension to nilpotent quotients, with powers of commutators as letters and three factors. Claude then gave another proof of the algebraic half, by the matrices of Sections~\ref{s:graded}--\ref{s:three}, which is the one given here, and the proof of Lemma~\ref{kernel}. Astra wrote the first version of the formal statements, and Claude revised them. Claude wrote the Lean proof and the text of this paper, and searched the literature, where Claude Haiku~5.5 read some of the web pages. Separate runs of Astra reviewed the proofs on paper, the formal statements, their relation to the conjecture, and the agreement of this paper with the Lean proof.
+
+\begin{thebibliography}{ABILM2}\small
+\bibitem[ABDDY]{ABDDY} A. Abrams, N. Brady, P. Dani, M. Duchin, R. Young, \emph{Pushing fillings in right-angled Artin groups}, J. Lond. Math. Soc. (2) \textbf{87} (2013), no. 3, 663--688.
+\bibitem[ABILM1]{ABILM1} D. Ascari, F. Bertolotti, G. Italiano, C. Llosa Isenrich, M. Migliorini, \emph{Dehn functions of subgroups of products of free groups. Part I: Uniform upper bounds}, preprint, \href{https://arxiv.org/abs/2406.19860v2}{arXiv:2406.19860v2}, 2025.
+\bibitem[ABILM2]{ABILM2} D. Ascari, F. Bertolotti, G. Italiano, C. Llosa Isenrich, M. Migliorini, \emph{Dehn functions of subgroups of products of free groups. Part II: Precise computations}, preprint, \href{https://arxiv.org/abs/2502.03180}{arXiv:2502.03180}, 2025.
+\bibitem[BHMS1]{BHMS1} M. R. Bridson, J. Howie, C. F. Miller III, H. Short, \emph{Subgroups of direct products of limit groups}, Ann. of Math. (2) \textbf{170} (2009), no. 3, 1447--1467.
+\bibitem[BHMS2]{BHMS2} M. R. Bridson, J. Howie, C. F. Miller III, H. Short, \emph{On the finite presentation of subdirect products and the nature of residually free groups}, Amer. J. Math. \textbf{135} (2013), no. 4, 891--933.
+\bibitem[BM]{BM} M. R. Bridson, C. F. Miller III, \emph{Structure and finiteness properties of subdirect products of groups}, Proc. Lond. Math. Soc. (3) \textbf{98} (2009), no. 3, 631--651. Numbers refer to \href{https://arxiv.org/abs/0708.4331}{arXiv:0708.4331}.
+\bibitem[BR]{BR} G. Baumslag, J. E. Roseblade, \emph{Subgroups of direct products of free groups}, J. London Math. Soc. (2) \textbf{30} (1984), no. 1, 44--52.
+\bibitem[Bri]{Bri} M. R. Bridson, \emph{On the subgroups of semihyperbolic groups}, in: Essays on geometry and related topics, Vol. 1, 2, Monogr. Enseign. Math. \textbf{38}, Enseignement Math., Geneva, 2001, 85--111.
+\bibitem[CF]{CF} W. Carter, M. Forester, \emph{The Dehn functions of Stallings--Bieri groups}, Math. Ann. \textbf{368} (2017), 671--683.
+\bibitem[DERY]{DERY} W. Dison, M. Elder, T. R. Riley, R. Young, \emph{The Dehn function of Stallings' group}, Geom. Funct. Anal. \textbf{19} (2009), no. 2, 406--422.
+\bibitem[Dis]{Dis} W. Dison, \emph{Isoperimetric functions for subdirect products and Bestvina--Brady groups}, PhD thesis, Imperial College London, 2008, \href{https://arxiv.org/abs/0810.4060}{arXiv:0810.4060}.
+\bibitem[Ger]{Ger} S. M. Gersten, \emph{Finiteness properties of asynchronously automatic groups}, in: Geometric group theory (Columbus, OH, 1992), de Gruyter, Berlin, 1995, 121--133.
+\bibitem[GS]{GS} S. M. Gersten, H. Short, \emph{Some isoperimetric inequalities for kernels of free extensions}, Geom. Dedicata \textbf{92} (2002), 63--72.
+\bibitem[KS]{KS} A. Karrass, D. Solitar, \emph{On finitely generated subgroups of a free group}, Proc. Amer. Math. Soc. \textbf{22} (1969), 209--213.
+\bibitem[KL]{KL} R. Kropholler, C. Llosa Isenrich, \emph{Dehn functions of coabelian subgroups of direct products of groups}, J. Lond. Math. Soc. (2) \textbf{107} (2023), no. 1, 123--152.
+\bibitem[KLS]{KLS} R. Kropholler, C. Llosa Isenrich, I. Soroko, \emph{Explicit polynomial bounds on Dehn functions of subgroups of hyperbolic groups}, preprint, \href{https://arxiv.org/abs/2501.01688}{arXiv:2501.01688}, 2025.
+\bibitem[LI]{LI} C. Llosa Isenrich, \emph{From the second BNSR invariant to Dehn functions of coabelian subgroups}, preprint, \href{https://arxiv.org/abs/2404.12334}{arXiv:2404.12334}, 2024.
+\bibitem[LIT]{LIT} C. Llosa Isenrich, R. Tessera, \emph{Residually free groups do not admit a uniform polynomial isoperimetric function}, Proc. Amer. Math. Soc. \textbf{148} (2020), no. 10, 4203--4212.
+\bibitem[MKS]{MKS} W. Magnus, A. Karrass, D. Solitar, \emph{Combinatorial group theory}, Interscience, New York, 1966.
+\bibitem[Mil]{Mil} C. F. Miller III, \emph{Subgroups of direct products with a free group}, Q. J. Math. \textbf{53} (2002), no. 4, 503--506.
+\bibitem[ML]{ML} The mathlib community, \emph{The Lean mathematical library}, in: Proceedings of the 9th ACM SIGPLAN International Conference on Certified Programs and Proofs (CPP 2020), ACM, New York, 2020, 367--381.
+\bibitem[TC]{TC} \emph{Tau Ceti}, Lean~4 library, version 4.37.0, 2026, \url{https://github.com/TauCetiProject/TauCeti}.
+\bibitem[Weis]{Weis} J. Weis, \emph{Polynomial filling functions of sublevel sets in $\mathrm{CAT}(0)$ cube complexes}, preprint, \href{https://arxiv.org/abs/2610.06276}{arXiv:2610.06276}, 2026.
+\end{thebibliography}
+\end{document}
+
