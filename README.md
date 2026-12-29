@@ -10,7 +10,7 @@
 
 ## Details
 
-- **Known before:** Dison proved polynomial bounds for the finitely presented subgroups of type F<sub>n−1</sub> in a product of n free groups, which include all finitely presented subgroups for n ≤ 3. The five authors above proved the uniform bound N<sup>9</sup> for them. The structure of these subgroups is due to Bridson, Howie, Miller and Short. The paper has the full credits.
+- **Known before:** [Dison](https://arxiv.org/abs/0810.4060) proved polynomial bounds for the finitely presented subgroups of type F<sub>n−1</sub> in a product of n free groups, which include all finitely presented subgroups for n ≤ 3. The five authors above proved the uniform bound N<sup>9</sup> for them. The structure of these subgroups is due to [Bridson, Howie, Miller and Short](https://arxiv.org/abs/1205.6175). The paper has the full credits.
 - **New, as far as we know:** the bound for all finitely presented subgroups. We searched arXiv, Hexagon, Zenodo, zbMATH, GitHub and the web, but not MathSciNet or Google Scholar.
 - **Not covered:** the degree of the polynomial. It may depend on the subgroup, and we give no bound on it.
 - **A further consequence, not checked in Lean:** together with Theorem B of the paper above, our theorem implies that all finitely presented residually free groups have polynomially bounded Dehn functions. This goes beyond the question. We cite Theorem B and haven't formalized it.
