@@ -1,6 +1,6 @@
 # Dehn functions of subgroups of products of free groups
 
-[Paper](paper.pdf) · [Lean statement](Challenge.lean) · [Lean proof](DehnSPF/Main.lean)
+[Hexagon publication](https://hexagonmath.org/2612.11063) · [Paper](paper.pdf) · [Lean statement](Challenge.lean) · [Lean proof](DehnSPF/Main.lean)
 
 > This is an experiment with AI, mostly for learning. AI wrote the statements and proofs.
 
