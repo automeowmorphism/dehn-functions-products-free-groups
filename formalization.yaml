@@ -26,9 +26,9 @@ classification:
 
 sources:
   - title: "Finitely presented subgroups of direct products of free groups have polynomially bounded Dehn functions: the result first presented here"
-    id: "hexagon:2612.11063v1"
+    id: "hexagon:2612.11063v2"
     type: "original-proof"
-    location: "paper.pdf in this repository, and https://hexagonmath.org/2612.11063v1"
+    location: "paper.pdf in this repository, and https://hexagonmath.org/2612.11063v2"
     relationship: "other"
     note: >-
       The paper gives the informal proof. It was written from the Lean proof by an AI system and has not been peer reviewed.
@@ -173,8 +173,8 @@ automation:
       tool_setup: >-
         GPT-6.3 Astra found the main argument and wrote the first version of the formal statements. Claude Opus 5.6 revised the
         statements, found the version of the algebraic half that is used, and wrote the Lean proof and the paper. It
-        also searched the literature, where Claude Haiku 5.5 read some of the web pages. The last section of the paper has the
-        details. Lean 4.37.0, mathlib and Tau Ceti.
+        also searched the literature, where Claude Haiku 5.5 read some of the web pages. Lean 4.37.0, mathlib
+        and Tau Ceti.
       cost:
         wall_time: "not tracked"
         spend_usd: "not tracked"
@@ -211,7 +211,7 @@ alignment:
       lean: "DehnSPF.theoremB"
       module: "DehnSPF.Main"
       status: "proved"
-    - source: "paper.pdf, Lemma 2.1"
+    - source: "paper.pdf, Lemma 3.1"
       lean: "DehnSPF.HasPolynomialDehnFunction.presentation"
       module: "DehnSPF.Change"
       status: "proved"

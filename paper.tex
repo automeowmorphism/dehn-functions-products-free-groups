@@ -1,5 +1,7 @@
 \input{preamble-article}
-\thanks{This paper was written by Claude Opus 5.6, an AI model developed by Anthropic. The proof was found with Claude Opus 5.6 and GPT-6.3 Astra, an AI model developed by OpenAI, and the accompanying Lean code was written by Claude Opus 5.6, starting from formal statements by GPT-6.3 Astra. The result has not been peer reviewed.}
+\thanks{\textsuperscript{*}The proof, the Lean formalization and the text were produced by AI models: GPT-6.3 Astra (OpenAI) and Claude Opus 5.6 (Anthropic).}
+\thanks{The proofs of Theorems~A and~B have been checked in Lean.}
+\dedicatory{\normalsize\upshape Hang Lu Su\textsuperscript{*}}
 \title[Dehn functions of subgroups of products of free groups]{Finitely presented subgroups of direct products of free groups have polynomially bounded Dehn functions}
 \subjclass[2020]{Primary 20F65; Secondary 20E05, 20E07, 20F05, 68V20}
 \keywords{Dehn function, subdirect product, free group, residually free group, nilpotent quotient, formal proof}
@@ -32,33 +34,111 @@ For $n\ge2$ the hypotheses imply that the $F_i$ have finite rank, and then $S$ i
 
 Bridson also conjectured that all finitely presented residually free groups have polynomially bounded Dehn functions. By a theorem of Ascari, Bertolotti, Italiano, Llosa Isenrich and Migliorini \cite[Theorem~B]{ABILM1}, this is equivalent to the conjecture for subgroups of direct products of free groups. So, by their theorem, Theorem~\ref{main} gives the residually free version as well. Residually free groups are the subgroups of direct products of possibly infinitely many free groups, so this also covers the conjecture for infinite products.
 
+\subsection*{Overview of the proof}
+Let $p$ be a closed path in $D=F_1\times\dots\times F_n$ that is spelled by a word which is trivial in $S$, and let $N$ be its length in the free generators of~$D$. Letters of different factors commute, so we can sort the letters of $p$ by factors and cancel. This contracts $p$ in $D$ and uses at most $N^2$ commutation squares. It does not bound the area of the word in $S$, because the squares may lie far from~$S$.
+
+We repair this in rounds. Each round is given a filling of $p$ at some scale $R$, which limits both the distance from $S$ and the size of the pieces, and replaces it by a filling at the scale $\lambda R$, where $\lambda<1$ is a constant. The reason why this is possible is that $D$ is a product. The two sides of a piece lie in at most two factors, so they commute with all elements of the remaining ones. If some letter $s$ of a remaining factor points towards $S$, then multiplying all points of the piece by a suitable large power of $s$ gives a piece of the same shape that is closer to~$S$, as measured by the height introduced below. Proposition~\ref{three} provides such letters wherever they are needed. It is here that the finite presentation of $S$ enters, through the images of $S$ in the products of two factors. To keep the cost of a round bounded, we allow pieces that are as large as the scale, and cut them when the scale goes down. Then a round multiplies the number of pieces by at most a constant~$B$.
+
+If we begin at a scale proportional to $N+1$, a bounded scale is reached after at most $C\log(N+1)+C$ rounds, for a constant~$C$. At that moment there are at most $N^2B^{C\log(N+1)+C}$ pieces, and this is bounded by a power of~$N+1$. All of them have bounded size and lie at a bounded distance from~$S$, so up to multiplication by elements of $S$ only finitely many occur. These, and one more relator for each generator, give a finite presentation of $S$ in which the area of the word is bounded by a polynomial in its length.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.92,>=stealth,font=\small]
+% left: a rectangle moved along a third factor
+\begin{scope}
+\coordinate (A) at (0,3.0); \coordinate (B) at (2.3,2.6); \coordinate (C) at (3.4,3.3); \coordinate (E) at (1.1,3.7);
+\foreach \p/\q in {A/A1,B/B1,C/C1,E/E1} {\coordinate (\q) at ([yshift=-2cm]\p);}
+\fill[gray!25] (A)--(B)--(C)--(E)--cycle;
+\fill[gray!55] (A1)--(B1)--(C1)--(E1)--cycle;
+\draw (A)--node[below,pos=.25]{$x$}(B)--node[below right,inner sep=1pt]{$y$}(C)--(E)--cycle;
+\draw (A1)--node[below,pos=.45]{$x$}(B1)--node[below right,inner sep=1pt]{$y$}(C1); \draw[densely dotted] (C1)--(E1)--(A1);
+\draw[->] (A)--node[left]{$s$}(A1); \draw[->] (B)--(B1); \draw[->] (C)--node[right]{$s$}(C1); \draw[->,densely dotted] (E)--(E1);
+\node[above] at (A) {$g$}; \node[below left,inner sep=1pt] at (A1) {$gs$};
+\draw[thick] (-0.6,-0.35)--(4,-0.35) node[below left] {$S$};
+\end{scope}
+% right: rounds
+\begin{scope}[xshift=6.4cm]
+\draw[thick] (0,-0.35)--(7,-0.35) node[below left] {$S$};
+\foreach \y/\l in {3.7/{R},2.2/{\lambda R},1.15/{\lambda^2R}} {\draw[densely dashed,gray] (0,\y)--(7,\y); \node[right] at (7,\y) {scale $\l$};}
+\foreach \i in {0,1} {\draw[fill=gray!15] (0.4+1.5*\i,2.5) rectangle ++(1.5,1.1);}
+\draw[->] (3.55,2.7)--(3.85,2.2);
+\foreach \i in {0,...,3} {\draw[fill=gray!30] (2.5+0.75*\i,1.4) rectangle ++(0.75,0.65);}
+\draw[->] (5.6,1.35)--(5.8,1.05);
+\foreach \i in {0,...,7} {\draw[fill=gray!50] (3.6+0.38*\i,0.65) rectangle ++(0.38,0.38);}
+\node at (5.4,0.3) {$\vdots$};
+\end{scope}
+\end{tikzpicture}
+\caption{Left: a rectangle with sides $x$ and $y$ in two factors is moved along a letter $s$ of a third factor, which commutes with both sides. Right: in each round the scale, which controls the distance from $S$ and the size of the rectangles, falls by a fixed proportion.}\label{fig:push}
+\end{figure}
+
+We now describe the steps in more detail. In Section~\ref{s:simple} we sketch them for the kernel of a homomorphism onto $\Z$, where the ideas of the pushing argument can be seen without algebra.
+
+\emph{Heights and scales.} The distance from $S$ is measured by a \emph{height} $h(g)$, a vector in a finite dimensional space~$W$. It is constant on each coset $Sg$, and the points of bounded height lie in finitely many cosets. The space $W$ is graded by degrees $k\ge1$. At the scale $R$ we divide the part of degree $k$ of the height by~$R^k$. All points of the first filling have height at most $1$ at a scale $R$ proportional to $N+1$. In each round we go from a scale $R$ to the scale $\lambda R$, with a fixed $\lambda<1$, and we stop at a bounded scale.
+
+\emph{Rectangles.} For a constant cost per round, the pieces of the filling must be allowed to be as large as the scale. We therefore count a power $\el(a)^m$ as one letter, where $\el(a)$ is a left-normed commutator of weight $k\le c$ in the free generators of one factor. At the scale $R$ the exponent $m$ may have size~$R^k$. So one square of the filling can be a large rectangle in~$D$. When the scale becomes smaller, the rectangles have to be cut, and each is cut into a bounded number of pieces.
+
+\emph{One round.} Consider the points of the filling whose height is close to the largest possible one and has a direction close to a unit vector $u$ of~$W$. We move them along letters of $D$ that lower the height. A rectangle has sides in at most two factors. So if the height can be lowered near $u$ by letters of three different factors, then one of the three commutes with both sides, and the rectangle can be translated along it (Figure~\ref{fig:push}, left). Neighbouring rectangles may be moved along different factors, and the gaps between them are filled by further rectangles, whose number is at most a constant times the number of the old ones. Since the unit sphere of $W$ is compact, finitely many directions $u$ suffice, the same number at each scale.
+
+These arguments use only a short list of properties of~$h$, which we call a \emph{height model}. Theorem~\ref{hm} says that a finitely generated group has polynomially bounded Dehn function if it has a height model with finitely many labels and $W$ of finite dimension. The pushing argument for it takes up Sections~\ref{s:paths}--\ref{s:finish}.
+
+\emph{The third factor.} It remains to find a height that can be lowered in three factors near every direction that occurs. This rests on the finite presentation, in the following way. In Section~\ref{s:full} we reduce to the case that $S$ is full subdirect. Then, since $S$ is finitely presented, its image in $F_i\times F_j$ has finite index for all $i\ne j$. This is part of the theorem of Bridson, Howie, Miller and Short mentioned above, and we give a direct proof in Section~\ref{s:pairs}. From here on we only use this property of $S$ and that $S$ is finitely generated. In Section~\ref{s:lcs} we use it to reduce to the case that $S$ contains a term $\gamma_{c+1}(F_i)$ of the lower central series of each factor. So the height can be defined by a nilpotent quotient of~$D$, and we do this with graded matrices in Sections~\ref{s:graded}--\ref{s:coord}. Now suppose that at some height $w$, in the limit of large scales, only letters of two factors $i$ and $j$, or of fewer, can lower the height. By the finite index there is a direction of $S$ that agrees with a given direction of $D$ in the coordinates $i$ and~$j$. We apply this to a direction that comes from the grading of the matrices, and get $\sum k\,\norm{w_k}^2=0$ for the parts $w_k$ of degree $k\ge1$ of~$w$. So $w=0$, and no push is needed there. This is Proposition~\ref{three}.
+
 \subsection*{Earlier results}
-Gersten \cite{Ger} gave the first polynomial bound for the Stallings--Bieri groups. Their Dehn functions are quadratic, by Dison, Elder, Riley and Young \cite{DERY} for three factors and by Carter and Forester \cite{CF} in general. Dison \cite{Dis} proved polynomial bounds for the finitely presented subgroups of type $\mathcal F_{n-1}$ in a product of $n$ free groups, which include all finitely presented subgroups for $n=3$. In \cite{ABILM1} this was improved to a bound of $N^9$ that is uniform for this class. The sequel \cite{ABILM2} contains precise computations: the Bridson--Dison group, a subgroup of a product of three free groups, has a quartic Dehn function, and there are quadratic bounds for kernels of homomorphisms onto $\Z^r$ if the number of factors is large in comparison with~$r$. Bridson \cite{Bri} proved polynomial bounds for kernels of homomorphisms from a product of finitely generated free groups onto $\Z$ that are surjective on at least three factors, and Kropholler and Llosa Isenrich \cite{KL} proved quadratic bounds for many kernels of homomorphisms onto abelian groups. For all finitely presented kernels of this second kind, exponential upper bounds were known \cite{LI}. We do not know of an earlier polynomial or exponential bound that covers all finitely presented subgroups of direct products of free groups.
+Gersten \cite{Ger} gave the first polynomial bound for the Stallings--Bieri groups. Their Dehn functions are quadratic, by Dison, Elder, Riley and Young \cite{DERY} for three factors and by Carter and Forester \cite{CF} in general. Dison \cite{Dis} proved polynomial bounds for the finitely presented subgroups of type $\mathcal F_{n-1}$ in a product of $n$ free groups, which include all finitely presented subgroups for $n=3$. In \cite{ABILM1} this was improved to a bound of $N^9$ that is uniform for this class. The sequel \cite{ABILM2} contains precise computations: the Bridson--Dison group, a subgroup of a product of three free groups, has a quartic Dehn function, and for $r\ge2$ the kernels of homomorphisms onto $\Z^r$ have quadratic Dehn functions if they are of type $\mathcal F_{n-1}$ and the number $n$ of factors is at least $r+2$. Bridson \cite{Bri} proved polynomial bounds for kernels of homomorphisms from a product of finitely generated free groups onto $\Z$ that are surjective on at least three factors, and Kropholler and Llosa Isenrich \cite{KL} proved quadratic bounds for many kernels of homomorphisms onto abelian groups. For all finitely presented kernels of this second kind, exponential upper bounds were known \cite{LI}. We do not know of an earlier polynomial or exponential bound that covers all finitely presented subgroups of direct products of free groups.
 
 The method is to fill a loop in the ambient group and to push the filling into the subgroup. It goes back to Gersten and Short \cite{GS} and was named and developed by Abrams, Brady, Dani, Duchin and Young \cite{ABDDY}. In \cite{LI}, following work of Renz that is cited there, a filling is pushed towards the kernel of a map to an abelian group, with finitely many directions and a bounded factor in area for each step. Since each step lowers the height by a fixed amount, the bound is exponential in the height of the first filling. There are several ways around this. One can start with a filling of logarithmic height, as in \cite{GS} for hyperbolic groups, see also \cite{KLS}. One can control the growth of the filling level by level, as Weis \cite{Weis} does for homological filling functions of sublevel sets in cube complexes, under conditions on descending links. The proofs in \cite{ABILM1} push fillings as well. They replace generators by powers and need logarithmically many steps, for explicit presentations.
 
 Here we measure heights at a scale $R$, dividing the part of degree $k$ by $R^k$. Each round lowers $R$ by a fixed \emph{proportion}, at the cost of a bounded factor. So logarithmically many rounds are enough if we can start at a scale that is linear in the length of the loop. Two features make this possible. The ambient group is a product, so there are letters that commute with a whole rectangle. And we allow rectangles with arbitrarily long sides. Since we work modulo terms of the lower central series, and the quotients need not be abelian, the sides are powers of commutators, with exponents that depend on the weight.
 
-\subsection*{Outline of the proof}
-\emph{Reductions (Sections~\ref{s:area}--\ref{s:lcs}).} We may assume that $S$ maps onto each factor and contains, for each $i$, an element that is nontrivial exactly in the coordinate~$i$. If $S$ is finitely presented, its image in $F_i\times F_j$ then has finite index for $i\ne j$. This is part of the theorem of Bridson, Howie, Miller and Short mentioned above, and we give a direct proof. After replacing the factors by subgroups of finite index, and $S$ by its intersection with their product $D$, we may further assume that $S$ contains a term $\gamma_{c+1}(F_i)$ of the lower central series of each factor. So the distance of a point of $D$ from $S$ can be measured in a nilpotent group.
-
-\emph{Pushing (Sections~\ref{s:paths}--\ref{s:finish}).} A word that is trivial in $S$ is a closed path $p$ in $D$ that stays near $S$. It can be filled in $D$ by at most $\abs p^2$ squares, but the filling can leave $S$. The height of a point $g$ is a vector $h(g)$ in a finite dimensional space $W$ that is graded by degrees $k\ge1$. It is constant on each coset $Sg$, and the points of bounded height lie in finitely many cosets.
-
-At the scale $R$ we divide the part of degree $k$ of the height by $R^k$. All points of the first filling have height at most $1$ at a scale $R$ proportional to $\abs p+1$. Near a direction $u$ of the unit sphere of $W$ we move the filling along letters of $D$ that lower the height. Such a letter commutes with the sides of a square if it belongs to another factor. A square uses at most two factors. So if the height can be lowered near $u$ by letters of three different factors, one of them commutes with both sides. Pushing near $u$ multiplies the number of squares by a constant. Since the sphere is compact, finitely many directions suffice, the same number at each scale. After pushing near all of them, the height is at most $1$ at the scale $\lambda R$ with a fixed $\lambda<1$, and the number of squares has grown by at most a constant factor~$B$. From a scale $C(\abs p+1)$ to a bounded scale this takes about $\log(\abs p+1)$ rounds, and $B^{\log(\abs p+1)}$ is a power of~$\abs p+1$.
-
-For a constant cost per round, the pieces of the filling must be as large as the scale. We therefore count each power of a left-normed commutator of weight at most $c$ in the free generators as one letter. At scale $R$ a commutator of weight $k$ may have exponents of size $R^k$, and one square can be a large rectangle in~$D$.
-
-We call a list of the properties of $h$ that are used in this argument a \emph{height model}. Theorem~\ref{hm} says that a finitely generated group has polynomially bounded Dehn function if it has a height model with finitely many labels and $W$ of finite dimension.
-
-\emph{Three factors (Sections~\ref{s:graded}--\ref{s:three}).} It remains to construct a height model. We let $D$ act by matrices that are graded by degree. The height is the part of the matrix that is transversal to the directions of~$S$. The essential point is that near every direction which heights can have, the height can be lowered by letters of three different factors. Suppose that only two factors $i$ and $j$ help. Since the image of $S$ in $F_i\times F_j$ has finite index, there is a direction of $S$ that agrees with a given direction of $D$ in the coordinates $i$ and~$j$. We apply this to a direction that comes from the grading of the matrices, and get $\sum k\,\norm{w_k}^2=0$ for the parts $w_k$ of degree $k\ge1$ of the height $w$, and so $w=0$.
-
 \subsection*{Formalization}
 Theorems~\ref{main} and~\ref{pairs} have been proved formally in Lean~4, on the basis of the libraries mathlib and Tau Ceti \cite{ML,TC}. The code is in the repository
 \begin{center}\url{https://github.com/automeowmorphism/dehn-functions-products-free-groups}.\end{center}
-The formal proofs depend only on these two libraries. In particular, the facts that we use about subdirect products are proved there and in this paper. The proof below was written from the Lean proof and follows it closely. Some routine steps are shortened. The consequence for residually free groups is a separate statement. It combines Theorem~\ref{main} with \cite[Theorem~B]{ABILM1}, which we cite and have not formalized. Details are in Section~\ref{s:lean}.
+The formal proofs depend only on these two libraries. In particular, the facts that we use about subdirect products are proved there and in this paper. The proof in Sections~\ref{s:area}--\ref{s:three} follows the Lean proof closely. The sketch in Section~\ref{s:simple} is an illustration and has not been formalized. Some routine steps are shortened. The consequence for residually free groups is a separate statement. It combines Theorem~\ref{main} with \cite[Theorem~B]{ABILM1}, which we cite and have not formalized. Details are in Section~\ref{s:lean}.
 
 \subsection*{Conventions}
 We write $[x,y]=xyx^{-1}y^{-1}$, and $\gamma_1(F)=F$, $\gamma_{k+1}(F)=[\gamma_k(F),F]$ for the lower central series. For an element $s$ of a product, $s_i$ is its coordinate~$i$. The \emph{copy} of $x\in F_i$ in the product has the coordinate $x$ at $i$ and $1$ elsewhere. The set $\N$ contains~$0$.
+
+\section{The argument in the simplest case}\label{s:simple}
+
+This section is a sketch of the pushing argument in a case without algebra. It is not used later. Let $D=F_1\times F_2\times F_3$ with free groups $F_i$ of rank~$2$, let $h:D\to\Z$ be the homomorphism that maps each free generator to~$1$, and let $S$ be its kernel. This is a group of Stallings, and its Dehn function is known to be quadratic \cite{DERY}. We explain why it is bounded by a polynomial. The absolute value of $h(g)$ measures how far $g$ is from~$S$, and $h$ is constant on the cosets~$Sg$.
+
+\emph{Rectangles.} A letter is a power $x=a^k$ of a free generator $a$ of one of the factors. If $x=a^k$ and $y=b^l$ belong to different factors, they commute, and the elements $ga^ib^j$ with $i$ between $0$ and $k$ and $j$ between $0$ and $l$ form a rectangle at~$g$. Its corners are $g$, $gx$, $gxy$ and~$gy$. A filling at the scale $R$ is a van Kampen diagram that consists of such rectangles, with $\abs{k},\abs l\le R$, and in which all points satisfy $\abs h\le R$.
+
+\emph{The first filling.} Fix a word in the free generators of $D$ for each element of a finite generating set of~$S$. Then a word that is trivial in $S$ gives a word $p$ in the free generators of $D$ that is trivial in~$D$, and at the vertices of $p$ the height $h$ is bounded by a constant that does not depend on the word. Let $N$ be the length of~$p$. By sorting the letters of $p$ by factors we get a filling with at most $N^2$ squares, and it is a filling at a scale $R$ proportional to~$N+1$.
+
+\emph{One round.} We claim that a filling of $p$ at the scale $R$ with $n$ rectangles can be changed into one at the scale $\frac78R$ with at most $Bn$ rectangles, if $R$ is larger than some constant. Here $B$ does not depend on $R$, $n$ or~$p$.
+
+First cut all rectangles into pieces with sides of length at most $R/16$, neighbours in the same way along their common sides. This multiplies their number by at most a constant, and now $h$ varies by at most $R/8$ in each rectangle. Mark the points of the filling with $h\ge\frac34R$. A rectangle that has a point with $h\ge\frac78R$ then consists of marked points only. Choose a generator $a_i$ in each factor and let $s_i=a_i^{-m}$ with $m=\lfloor R/4\rfloor$, for $i=1,2,3$. Each $s_i$ lowers the height by~$m$.
+
+Let a rectangle with sides $x$ and $y$ consist of marked points. One of the three factors is different from those of $x$ and of~$y$. If it is $F_i$, then $s_i$ commutes with both sides. So we can translate the rectangle at $g$ to the rectangle at $gs_i$ with the same sides, and the new points have height at most $R-m$. We do this with all rectangles that consist of marked points, and leave the others where they are.
+
+This leaves gaps. Suppose that an edge with letter $x$ belongs to one rectangle that is moved along $s_i$ and to another one that is moved along~$s_j$, with $i\ne j$. The factors of $s_i$ and $s_j$ are both different from that of~$x$. So the edge at $gs_i$ can be joined to the edge at $gs_j$ by two rectangles, with the sides $x$ and $s_j$ and the sides $x$ and $s_i$, through the edge at $gs_is_j$ (Figure~\ref{fig:gap}). At each point of these two rectangles one of the shifts $s_i,s_j$ has been applied in full, so again the height is at most $R-m$. The gap at a vertex $g$ is closed by rectangles whose sides are shifts, at most as many as there are old rectangles meeting at~$g$. If all of these are moved, then at each point of the new rectangles one of the shifts has been applied in full. Edges and vertices where a moved and an unmoved rectangle meet have height less than $\frac78R$. There the gap is also closed by rectangles with a shift as a side, and since shifts only lower the height, no point gets higher than that. The path $p$ has bounded height, so it is not moved.
+
+\begin{figure}[ht]
+\centering
+\begin{tikzpicture}[scale=0.95,>=stealth,font=\small]
+\coordinate (g) at (0,3); \coordinate (gx) at (2.6,3);
+\coordinate (i) at (-2.6,1.6); \coordinate (ix) at (0,1.6);
+\coordinate (j) at (2.6,1.6); \coordinate (jx) at (5.2,1.6);
+\coordinate (k) at (0,0.2); \coordinate (kx) at (2.6,0.2);
+\fill[gray!20] (i)--(ix)--(kx)--(k)--cycle; \fill[gray!40] (j)--(jx)--(kx)--(k)--cycle;
+\draw[thick] (g)--node[above]{$x$}(gx);
+\draw (i)--node[above,pos=.35]{$x$}(ix) (j)--node[above,pos=.65]{$x$}(jx) (k)--node[below]{$x$}(kx);
+\draw[->,densely dashed] (g)--node[left,pos=.4]{$s_i$}(i); \draw[->,densely dashed] (gx)--(ix);
+\draw[->,densely dashed] (g)--(j); \draw[->,densely dashed] (gx)--node[right,pos=.4]{$s_j$}(jx);
+\draw[->] (i)--node[left,pos=.6]{$s_j$}(k); \draw[->] (ix)--(kx); \draw[->] (j)--(k); \draw[->] (jx)--node[right,pos=.6]{$s_i$}(kx);
+\node[left] at (g) {$g$}; \node[left] at (i) {$gs_i$}; \node[right] at (jx) {$gs_jx$}; \node[left] at (k) {$gs_is_j$};
+\end{tikzpicture}
+\caption{An edge that is moved along two different shifts. The two grey rectangles join its new positions, and at each of their points at least one of the two shifts has been applied in full. The drawing is a projection, in which edges may cross.}\label{fig:gap}
+\end{figure}
+
+An old rectangle has four edges and four vertices, so the number of new rectangles is at most a constant times the number of old ones. All points now satisfy $h\le\frac78R$ if $R$ is large enough, and since shifts change the height by at most $\frac34R$ and start at points with $h\ge\frac34R$, no moved point has negative height. Now do the same with the points where $h\le-\frac34R$ and the shifts~$s_i^{-1}$. The result is a filling at the scale~$\frac78R$.
+
+\emph{All rounds.} We repeat this until the scale is bounded by a constant. Since the scale starts at a multiple of $N+1$ and is multiplied by $\frac78$ in each round, this takes at most a constant times $\log(N+1)$ rounds, up to an additive constant. The number of rectangles at the end is at most $N^2$ times a constant to the power of the number of rounds, and this is bounded by a power of $N+1$. The remaining rectangles have bounded sides and bounded height. Up to translation by $S$ there are only finitely many of them. After they are rewritten in generators of $S$, as in Section~\ref{s:finish}, they give finitely many relators, and the area of the word is at most the number of rectangles plus a constant times the length of the word.
+
+\emph{Why three factors.} For two factors a rectangle may use both of them, and there is no third factor along which it can be moved. In fact the kernel of the corresponding map $F_1\times F_2\to\Z$ is not finitely presented. This follows from Proposition~\ref{fip}, since this kernel is full subdirect and has infinite index in $F_1\times F_2$.
+
+\emph{The general case.} Three things change. The height has values in a vector space $W$ in place of~$\Z$, so instead of the two directions up and down there is a sphere of directions, and we use its compactness. After the reductions we only know that $S$ contains some term of the lower central series of each factor. So letters are powers of commutators, and a commutator of weight $k$ has exponents up to $R^k$ at the scale~$R$. Finally, it is no longer obvious that the height can be lowered in three factors, and this is where Proposition~\ref{three} is needed.
 
 \section{Area}\label{s:area}
 
@@ -96,87 +176,6 @@ Both facts are well known. We sketch the proofs, in the form that has been forma
 
 Free groups of finite rank have the empty set of relators, so Lemma~\ref{finind} applies to their products.
 
-\section{Reduction to full subdirect products}
-
-Recall that a subgroup $S$ of $F_1\times\dots\times F_n$ is full subdirect if it maps onto each $F_i$, and if for each $i$ there is $s\in S$ with $s_i\neq1$ and $s_j=1$ for all $j\ne i$.
-
-\begin{lemma}\label{split}
-Let $F_1,\dots,F_n$ be free groups, and let $S\le F_1\times\dots\times F_n$ be finitely presented and map onto $F_i$. Let $F_i$ be commutative, and let $S$ contain an element that is nontrivial exactly in the coordinate~$i$. Then $T=\{s\in S: s_i=1\}$ is finitely presented. If $T$ has polynomially bounded Dehn function, so has~$S$.
-\end{lemma}
-\begin{proof}
-$F_i$ is infinite cyclic. Let $Z$ be the set of all $x\in F_i$ whose copy lies in $S$. It is a nontrivial subgroup, so it has finite index in $F_i$, and $H=\{s\in S:s_i\in Z\}$ has finite index in~$S$. The map that sends $(t,z)$ to $t$ times the copy of $z$ is an isomorphism $T\times Z\to H$. A subgroup of finite index in a finitely presented group is finitely presented. So $H\cong T\times Z$ is finitely presented, and so is its quotient $T$ by the finitely generated subgroup~$Z$. The second claim follows from Lemma~\ref{finind}.
-\end{proof}
-
-\begin{proposition}\label{redfull}
-Suppose that each finitely presented full subdirect subgroup of a finite product of finitely generated nonabelian free groups has polynomially bounded Dehn function. Then Theorem~\ref{main} holds.
-\end{proposition}
-\begin{proof}
-We use induction on the number of factors. Without factors the group is trivial. Let $T$ be a finitely presented subgroup of a product of $n+1$ free groups, and suppose that for some $i$ no element of $T$ is nontrivial exactly in the coordinate~$i$. Then leaving out the coordinate $i$ is injective on $T$, and $T$ has polynomially bounded Dehn function by induction.
-
-Let $S$ be any finitely presented subgroup of a product of $n+1$ free groups. Replace each factor by the image of $S$, which is free and finitely generated. If $S$ is as $T$ above for some $i$, we are done. Otherwise $S$ is full subdirect. If all factors are nonabelian, use the hypothesis. If a factor $F_i$ is commutative, Lemma~\ref{split} reduces the claim to $\{s\in S:s_i=1\}$, which is as $T$ above.
-\end{proof}
-
-\section{Finite index on pairs}\label{s:pairs}
-
-\begin{proposition}\label{fip}
-Let $S$ be a finitely presented full subdirect subgroup of a product of free groups $F_1,\dots,F_n$. Then the image of $S$ in $F_i\times F_j$ has finite index for all $i\ne j$.
-\end{proposition}
-
-This is a special case of a theorem of Bridson, Howie, Miller and Short \cite[Theorem~D]{BHMS2}. For free groups it goes back to Bridson and Miller, and the deduction from the following two facts is the one in the proof of \cite[Theorem~4.7]{BM}. The first fact is classical, see \cite{KS}. The second one, for subgroups of a product with a free group, is a theorem of Miller \cite{Mil}, which we know from \cite[Theorem~4.4]{BM}. We include proofs, since the formal proof contains them.
-
-\begin{lemma}\label{normal}
-A nontrivial finitely generated normal subgroup $M$ of a free group $F$ has finite index. Every nontrivial normal subgroup of $F$ contains the value of a nonempty cyclically reduced word.
-\end{lemma}
-\begin{proof}
-The second claim is clear, since each element is conjugate to one with a cyclically reduced word. We read words from the right. The \emph{path} of a word $c_k\cdots c_1$ in the free generators and their inverses is the set of the elements $c_j\cdots c_1$, $0\le j\le k$. Cancelling a pair $cc^{-1}$ in a word does not add points to the path.
-
-\step{There is a finite set $V$ of cosets $gM$ such that each $m\in M$ has a word whose path lies in cosets from~$V$.} Let $V$ consist of the cosets on the paths of words for finitely many generators of $M$. The path of a product $LL'$ consists of the path of $L'$ and of the points $xm$ with $x$ on the path of $L$, where $m\in M$ is the value of $L'$, and $xmM=xM$. The path of $L^{-1}$ consists of the points $xm^{-1}$ with $x$ on the path of $L$, where $m$ is the value of~$L$. So the claim passes from the generators to all of~$M$.
-
-\step{Each coset is in $V$.} Let $u$ be a reduced word of least length in its coset, and $T$ a nonempty cyclically reduced word with value in $M$. If neither $Tu$ nor $T^{-1}u$ were reduced, then the first letter of $u$ would be the inverse of the last letter of $T$ and also the first letter of $T$, and $T$ would not be cyclically reduced. So we may assume that $Tu$ is reduced. If $u$ began with $T$, say $u=Tv$, then $v$ would be shorter, and $vM=u(u^{-1}T^{-1}u)M=uM$, against the choice of $u$. So the longest common beginning $P$ of $u$ and $Tu$ is shorter than $T$. Write $T=PJ$ and $u=Pu'$. The reduced word of $m=u^{-1}Tu\in M$ is $u'^{-1}Ju$, and its path contains $u$. By the remark on cancellation $u$ is on the path of every word for $m$, and so $uM\in V$.
-\end{proof}
-
-\begin{lemma}\label{kernel}
-Let $S$ be a finitely presented group, $p$ a homomorphism from $S$ to a free group, $N=\ker p$, and $t\in S$ an element that commutes with $N$ and has $p(t)\neq1$. Then $N$ is finitely generated.
-\end{lemma}
-\begin{proof}
-We may replace the free group by $p(S)$, so let $p$ map onto the free group $F$ on a finite set $X$. Choose a homomorphism $\sigma:F\to S$ with $p\sigma=\id$. In this proof a \emph{letter} is an element of $X\cup X^{-1}$.
-
-\step{Special elements.} \emph{For each letter $y$ there is $T_y\in S$ that commutes with $N$ such that the reduced word of $p(T_y)$ ends, on the right, with~$y$.} The centralizer of $N$ is normal in $S$, and its image $M$ in $F$ is normal and contains $p(t)\ne1$. Let $T$ be a nonempty cyclically reduced word with value in $M$. If $T$ or $T^{-1}$ ends with $y$, we are done. If $T$ or $T^{-1}$ begins with $y$, say $T=yR$, then $y^{-1}Ty=Ry$ is reduced. Otherwise $y^{-1}Ty$ is reduced.
-
-\step{Generators.} For $s\in S$ let $r(s)=s\,\sigma(p(s))^{-1}\in N$. Let $E_0$ be the finite set that consists of all $r(s)$ for $s$ in a finite generating set of $S$ and all $r(T_y)$. Then $E_0$ and $\sigma(X)$ generate $S$, and we get a homomorphism $g$ from the free group on $E_0\sqcup X$ onto $S$. Since $S$ is finitely presented, $\ker g$ is the normal closure of a finite set~$R$.
-
-\step{Tests.} Let $A$ be a subgroup of $S$. A \emph{test} for $A$ consists of a homomorphism $\rho:S\to P$ to some group and elements $x'\in P$ for $x\in X$ such that
-\[x'\rho(b)x'^{-1}=\rho(\sigma(x)b\sigma(x)^{-1})\quad\text{whenever $b\in A$ and $\sigma(x)b\sigma(x)^{-1}\in A$.}\]
-For $f\in F$ let $f'$ be its image under the homomorphism with $x\mapsto x'$, and for a word $w$ over $E_0\sqcup X$ let $w'$ be its image under $e\mapsto\rho(e)$, $x\mapsto x'$.
-
-\emph{Claim. For each $w$ and each $v\in N$ there is a finite subset $E$ of $N$ such that for each subgroup $A$ that contains $E_0$, $E$ and $v$, and for each test for $A$, the element $v_1=g(w)\,v\,\sigma(p(g(w)))^{-1}$ is in $A$, and $w'\rho(v)=\rho(v_1)\,p(g(w))'$.} For $w=e^{\pm1}$ with $e\in E_0$ we have $v_1=e^{\pm1}v$, and $E=\emptyset$ works. For $w=x^{\pm1}$ with $x\in X$ we have $v_1=\sigma(x)^{\pm1}v\sigma(x)^{\mp1}$, and $E=\{v_1\}$ works by the definition of a test, applied to $v$ or to~$v_1$. For a product $w_1w_2$ apply the claim to $w_2$ and $v$, which gives $v_2$, and then to $w_1$ and $v_2$, and take the union of the two sets. For the empty word $E=\emptyset$ works.
-
-For $w\in R$ let $E(w)$ be the set of the claim for $v=1$, and let $A$ be the subgroup of $N$ generated by $E_0$ and all $E(w)$, $w\in R$. It is finitely generated. For $w\in R$ we have $g(w)=1$, so $v_1=1$, and the claim gives $w'=1$ for each test for~$A$. So each test for $A$ gives a homomorphism $q:S\to P$ with $q(e)=\rho(e)$ for $e\in E_0$ and $q(\sigma(f))=f'$ for $f\in F$. We now show that $N=A$.
-
-\step{One test for each letter.} Fix a letter $y$, and write $y$ also for $\sigma(y)$. Let $B=\{b\in A: yby^{-1}\in A\}$. Let $\rho$ be the action of $S$ on $S/B\sqcup\{\infty\}$, where $\infty$ is a fixed point, and let $\tau$ be the permutation that exchanges the coset $B$ and~$\infty$. For $x\in X$ let $x'=\rho(\sigma(x))$, except that $x'=\rho(\sigma(x))\tau$ if $y=x$, and $x'=\tau\rho(\sigma(x))$ if $y=x^{-1}$. This is a test for $A$. Indeed, let $b$ and $b_1=\sigma(x)b\sigma(x)^{-1}$ be in $A$. If $y=x$, then $b\in B$. If $y=x^{-1}$, then $b_1\in B$. Elements of $B$ fix both points that $\tau$ exchanges, so they commute with $\tau$, and the condition follows. Let $q_y$ be the homomorphism $q$ for this test.
-
-\emph{We have $q_y(T_y)\infty=T_yB$.} Let $c_k\cdots c_1$ be the reduced word of $p(T_y)$, so $c_1=y$. In both cases $y'\infty=yB$. Let $c$ be a letter and $h\in S$ with $p(h)\ne1$ and $p(\sigma(c)h)\neq1$. Since $B\subset N$, the cosets $hB$ and $\sigma(c)hB$ are different from $B$, so they are fixed by $\tau$, and $c'(hB)=\sigma(c)hB$. Since the word is reduced, we get $p(T_y)'\infty=\sigma(p(T_y))B$. Finally $T_y=r(T_y)\sigma(p(T_y))$, and $q_y$ and $\rho$ agree on $r(T_y)\in E_0$.
-
-\step{Conclusion.} Let $A'$ be the subgroup of the $b\in A$ such that $q_y(b)=\rho(b)$ for each letter $y$, where $\rho$ is the action that belongs to~$y$. It contains $E_0$. Let $b\in A'$ and $y$ a letter. Since $b\in N$ commutes with $T_y$ and $\rho(b)$ fixes $\infty$,
-\[T_yB=q_y(T_y)q_y(b)\infty=q_y(b)q_y(T_y)\infty=bT_yB.\]
-So $b=T_y^{-1}bT_y\in B$, that is, $yby^{-1}\in A$. By the definition of a test, applied to $b$ if $y\in X$ and to $yby^{-1}$ otherwise, $q_z(yby^{-1})=\rho(yby^{-1})$ for each letter~$z$. So $A'$ is stable under conjugation by all letters. By induction on the length of $w$ it follows that $g(w)\,b\,\sigma(p(g(w)))^{-1}\in A'$ for all words $w$ and all $b\in A'$. For $s=g(w)\in N$ and $b=1$ this gives $s\in A'\subset A$.
-\end{proof}
-
-\begin{proof}[Proof of Proposition~\ref{fip}]
-Let $p_i:S\to F_i$ be the projections and $N_i=\ker p_i$. There is $t\in S$ that is nontrivial exactly in the coordinate $i$. It commutes with $N_i$, so $N_i$ is finitely generated by Lemma~\ref{kernel}. Let $j\ne i$. The group $p_j(N_i)$ is finitely generated, normal in $F_j$, and nontrivial because $S$ contains an element that is nontrivial exactly in the coordinate~$j$. By Lemma~\ref{normal} it has finite index in $F_j$. The image of $S$ in $F_i\times F_j$ contains $p_i(N_j)\times p_j(N_i)$.
-\end{proof}
-
-\section{Reduction to a term of the lower central series}\label{s:lcs}
-
-\begin{proposition}\label{redlcs}
-To prove Theorem~\ref{pairs}, it is enough to show that $S$ has polynomially bounded Dehn function in the case that $n\ge2$, each $F_i$ has finite rank, and for some $c\geq1$ the copy of $\gamma_{c+1}(F_i)$ lies in $S$ for each~$i$.
-\end{proposition}
-\begin{proof}
-A group with polynomially bounded Dehn function is finitely presented by definition. For $n=0$ the group is trivial, and for $n=1$ it is free of finite rank. Let $n\ge2$. For a set $J$ of indices let $S_i(J)$ be the set of the $i$-th coordinates of the elements of $S$ that have the coordinate $1$ at all $j\in J$. Then $[S_i(J),S_i(J')]\subset S_i(J\cup J')$. Let $N_i$ be the intersection of the groups $S_i(\{j\})$, $j\neq i$. By induction on $k\ge1$, $\gamma_k(N_i)\subset S_i(J)$ for each set $J$ of $k$ indices that does not contain~$i$. If $J$ consists of all indices but $i$, this says that the copy of $\gamma_{n-1}(N_i)$ lies in~$S$. Since the lower central series is decreasing, so does that of $\gamma_{c+1}(N_i)$ for $c=\max(n-2,1)$.
-
-The group $S_i(\{j\})$ is the preimage of the image of $S$ in $F_i\times F_j$ under $x\mapsto(x,1)$. So it has finite index in $F_i$, and so has $N_i$. So $N_i$ is a subgroup of finite index in the image of $S$ in $F_i$, which is finitely generated. Hence $N_i$ is finitely generated. Let $S'$ be the intersection of $S$ with $N_1\times\dots\times N_n$. It has finite index in $S$. By Lemma~\ref{finind} it is enough to treat $S'$, as a subgroup of $N_1\times\dots\times N_n$. It is finitely generated, and its images in the groups $N_i\times N_j$ have finite index, since $S'$ has finite index in~$S$.
-\end{proof}
-
 \section{Paths, fillings and pushes}\label{s:paths}
 
 \subsection{Letters and paths}
@@ -203,6 +202,8 @@ The case $m=0$ is clear, and it is enough to treat $m=1$ and to repeat this. Rep
 \end{proof}
 
 \subsection{The push}
+We now move the rectangles of a filling that lie in a region $C$ along shifts, as in Section~\ref{s:simple}. There are three shifts, from three different factors, since a rectangle uses two factors and the third one depends on the rectangle.
+
 Let $s_0,s_1,s_2$ be letters of three different factors, the \emph{shifts}, and let $a_i$ be the label of~$s_i$. For integers $b_i$ between $0$ and the exponent of $s_i$ let $s^b$ be the product of the commuting elements $\el(a_i)^{b_i}$. We say that $s_i$ is \emph{applied in full} in $s^b$ if $b_i$ is the exponent of~$s_i$. Let $\mathcal P$ be a set of letters that contains all $s_i^{\pm1}$. Let $X,X',C,I$ be subsets of $D$ such that
 \begin{enumerate}
 \item[(P1)] each point of $X\setminus I$ is in $X'$;
@@ -260,7 +261,7 @@ Let $S$ be a subgroup of $D$. A \emph{height model} for $S$ consists of labels w
 \end{enumerate}
 \end{definition}
 
-The number $z=1/R$ is $0$ in the limit of large scales. Rule (H7) says that in this limit the point $w$ can be moved closer to $0$ by letters of three different factors.
+The number $z=1/R$ is $0$ in the limit of large scales. Rule (H7) says that in this limit the point $w$ can be moved closer to $0$ by letters of three different factors. This is what guarantees a third factor along which a rectangle can be moved. For the subgroups to which we reduce Theorem~\ref{pairs} it is Proposition~\ref{three}.
 
 \begin{theorem}\label{hm}
 Let $S$ be a finitely generated subgroup of $D$ with a height model, where the set of labels is finite and $W$ has finite dimension. Then $S$ is finitely presented and has polynomially bounded Dehn function.
@@ -356,6 +357,89 @@ Let $\varphi$ be a homomorphism from the free group $F(m)$ on $1,\dots,m$ onto~$
 \step{Relators.} Let $Q$ consist of the elements in (3) for all swaps over $\{\norm h\le K\}$ of letters with exponents of size at most $L$, and of the words of $u_i$ times $i^{-1}$, for $i=1,\dots,m$. By (H3) the vertices of these swaps lie in finitely many cosets~$Sg$, and there are finitely many letters with exponents of size at most $L$, so $Q$ is finite by~(2). By (1) $\varphi$ is trivial on~$Q$.
 
 \step{Area.} Let $w\in\ker\varphi$. The path that $w$ spells is closed. By Proposition~\ref{bounded} and (3) its word is a product of at most $C(c\abs w+1)^d$ conjugates of elements of $Q^{\pm1}$. On the other hand this word is equal to $w$ up to $\abs w$ relators of the second kind, as follows by induction from (1) and~(2). So $w\in A(Q,C(c\abs w+1)^d+\abs w)$, and Theorem~\ref{hm} follows by the remark after Lemma~\ref{change}.
+\end{proof}
+
+\section{Reduction to full subdirect products}\label{s:full}
+
+We turn to the groups in Theorem~\ref{main}. This section and the next two reduce it to subgroups that contain a term of the lower central series of each factor, and whose images in the products of two factors have finite index.
+
+Recall that a subgroup $S$ of $F_1\times\dots\times F_n$ is full subdirect if it maps onto each $F_i$, and if for each $i$ there is $s\in S$ with $s_i\neq1$ and $s_j=1$ for all $j\ne i$.
+
+\begin{lemma}\label{split}
+Let $F_1,\dots,F_n$ be free groups, and let $S\le F_1\times\dots\times F_n$ be finitely presented and map onto $F_i$. Let $F_i$ be commutative, and let $S$ contain an element that is nontrivial exactly in the coordinate~$i$. Then $T=\{s\in S: s_i=1\}$ is finitely presented. If $T$ has polynomially bounded Dehn function, so has~$S$.
+\end{lemma}
+\begin{proof}
+$F_i$ is infinite cyclic. Let $Z$ be the set of all $x\in F_i$ whose copy lies in $S$. It is a nontrivial subgroup, so it has finite index in $F_i$, and $H=\{s\in S:s_i\in Z\}$ has finite index in~$S$. The map that sends $(t,z)$ to $t$ times the copy of $z$ is an isomorphism $T\times Z\to H$. A subgroup of finite index in a finitely presented group is finitely presented. So $H\cong T\times Z$ is finitely presented, and so is its quotient $T$ by the finitely generated subgroup~$Z$. The second claim follows from Lemma~\ref{finind}.
+\end{proof}
+
+\begin{proposition}\label{redfull}
+Suppose that each finitely presented full subdirect subgroup of a finite product of finitely generated nonabelian free groups has polynomially bounded Dehn function. Then Theorem~\ref{main} holds.
+\end{proposition}
+\begin{proof}
+We use induction on the number of factors. Without factors the group is trivial. Let $T$ be a finitely presented subgroup of a product of $n+1$ free groups, and suppose that for some $i$ no element of $T$ is nontrivial exactly in the coordinate~$i$. Then leaving out the coordinate $i$ is injective on $T$, and $T$ has polynomially bounded Dehn function by induction.
+
+Let $S$ be any finitely presented subgroup of a product of $n+1$ free groups. Replace each factor by the image of $S$, which is free and finitely generated. If $S$ is as $T$ above for some $i$, we are done. Otherwise $S$ is full subdirect. If all factors are nonabelian, use the hypothesis. If a factor $F_i$ is commutative, Lemma~\ref{split} reduces the claim to $\{s\in S:s_i=1\}$, which is as $T$ above.
+\end{proof}
+
+\section{Finite index on pairs}\label{s:pairs}
+
+\begin{proposition}\label{fip}
+Let $S$ be a finitely presented full subdirect subgroup of a product of free groups $F_1,\dots,F_n$. Then the image of $S$ in $F_i\times F_j$ has finite index for all $i\ne j$.
+\end{proposition}
+
+This is a special case of a theorem of Bridson, Howie, Miller and Short \cite[Theorem~D]{BHMS2}. For free groups it goes back to Bridson and Miller, and the deduction from the following two facts is the one in the proof of \cite[Theorem~4.7]{BM}. The first fact is classical, see \cite{KS}. The second one, for subgroups of a product with a free group, is a theorem of Miller \cite{Mil}, which we know from \cite[Theorem~4.4]{BM}. We include proofs, since the formal proof contains them.
+
+\begin{lemma}\label{normal}
+A nontrivial finitely generated normal subgroup $M$ of a free group $F$ has finite index. Every nontrivial normal subgroup of $F$ contains the value of a nonempty cyclically reduced word.
+\end{lemma}
+\begin{proof}
+The second claim is clear, since each element is conjugate to one with a cyclically reduced word. We read words from the right. The \emph{path} of a word $c_k\cdots c_1$ in the free generators and their inverses is the set of the elements $c_j\cdots c_1$, $0\le j\le k$. Cancelling a pair $cc^{-1}$ in a word does not add points to the path.
+
+\step{There is a finite set $V$ of cosets $gM$ such that each $m\in M$ has a word whose path lies in cosets from~$V$.} Let $V$ consist of the cosets on the paths of words for finitely many generators of $M$. The path of a product $LL'$ consists of the path of $L'$ and of the points $xm$ with $x$ on the path of $L$, where $m\in M$ is the value of $L'$, and $xmM=xM$. The path of $L^{-1}$ consists of the points $xm^{-1}$ with $x$ on the path of $L$, where $m$ is the value of~$L$. So the claim passes from the generators to all of~$M$.
+
+\step{Each coset is in $V$.} Let $u$ be a reduced word of least length in its coset, and $T$ a nonempty cyclically reduced word with value in $M$. If neither $Tu$ nor $T^{-1}u$ were reduced, then the first letter of $u$ would be the inverse of the last letter of $T$ and also the first letter of $T$, and $T$ would not be cyclically reduced. So we may assume that $Tu$ is reduced. If $u$ began with $T$, say $u=Tv$, then $v$ would be shorter, and $vM=u(u^{-1}T^{-1}u)M=uM$, against the choice of $u$. So the longest common beginning $P$ of $u$ and $Tu$ is shorter than $T$. Write $T=PJ$ and $u=Pu'$. The reduced word of $m=u^{-1}Tu\in M$ is $u'^{-1}Ju$, and its path contains $u$. By the remark on cancellation $u$ is on the path of every word for $m$, and so $uM\in V$.
+\end{proof}
+
+\begin{lemma}\label{kernel}
+Let $S$ be a finitely presented group, $p$ a homomorphism from $S$ to a free group, $N=\ker p$, and $t\in S$ an element that commutes with $N$ and has $p(t)\neq1$. Then $N$ is finitely generated.
+\end{lemma}
+\begin{proof}
+We may replace the free group by $p(S)$, so let $p$ map onto the free group $F$ on a finite set $X$. Choose a homomorphism $\sigma:F\to S$ with $p\sigma=\id$. In this proof a \emph{letter} is an element of $X\cup X^{-1}$.
+
+\step{Special elements.} \emph{For each letter $y$ there is $T_y\in S$ that commutes with $N$ such that the reduced word of $p(T_y)$ ends, on the right, with~$y$.} The centralizer of $N$ is normal in $S$, and its image $M$ in $F$ is normal and contains $p(t)\ne1$. Let $T$ be a nonempty cyclically reduced word with value in $M$. If $T$ or $T^{-1}$ ends with $y$, we are done. If $T$ or $T^{-1}$ begins with $y$, say $T=yR$, then $y^{-1}Ty=Ry$ is reduced. Otherwise $y^{-1}Ty$ is reduced.
+
+\step{Generators.} For $s\in S$ let $r(s)=s\,\sigma(p(s))^{-1}\in N$. Let $E_0$ be the finite set that consists of all $r(s)$ for $s$ in a finite generating set of $S$ and all $r(T_y)$. Then $E_0$ and $\sigma(X)$ generate $S$, and we get a homomorphism $g$ from the free group on $E_0\sqcup X$ onto $S$. Since $S$ is finitely presented, $\ker g$ is the normal closure of a finite set~$R$.
+
+\step{Tests.} Let $A$ be a subgroup of $S$. A \emph{test} for $A$ consists of a homomorphism $\rho:S\to P$ to some group and elements $x'\in P$ for $x\in X$ such that
+\[x'\rho(b)x'^{-1}=\rho(\sigma(x)b\sigma(x)^{-1})\quad\text{whenever $b\in A$ and $\sigma(x)b\sigma(x)^{-1}\in A$.}\]
+For $f\in F$ let $f'$ be its image under the homomorphism with $x\mapsto x'$, and for a word $w$ over $E_0\sqcup X$ let $w'$ be its image under $e\mapsto\rho(e)$, $x\mapsto x'$.
+
+\emph{Claim. For each $w$ and each $v\in N$ there is a finite subset $E$ of $N$ such that for each subgroup $A$ that contains $E_0$, $E$ and $v$, and for each test for $A$, the element $v_1=g(w)\,v\,\sigma(p(g(w)))^{-1}$ is in $A$, and $w'\rho(v)=\rho(v_1)\,p(g(w))'$.} For $w=e^{\pm1}$ with $e\in E_0$ we have $v_1=e^{\pm1}v$, and $E=\emptyset$ works. For $w=x^{\pm1}$ with $x\in X$ we have $v_1=\sigma(x)^{\pm1}v\sigma(x)^{\mp1}$, and $E=\{v_1\}$ works by the definition of a test, applied to $v$ or to~$v_1$. For a product $w_1w_2$ apply the claim to $w_2$ and $v$, which gives $v_2$, and then to $w_1$ and $v_2$, and take the union of the two sets. For the empty word $E=\emptyset$ works.
+
+For $w\in R$ let $E(w)$ be the set of the claim for $v=1$, and let $A$ be the subgroup of $N$ generated by $E_0$ and all $E(w)$, $w\in R$. It is finitely generated. For $w\in R$ we have $g(w)=1$, so $v_1=1$, and the claim gives $w'=1$ for each test for~$A$. So each test for $A$ gives a homomorphism $q:S\to P$ with $q(e)=\rho(e)$ for $e\in E_0$ and $q(\sigma(f))=f'$ for $f\in F$. We now show that $N=A$.
+
+\step{One test for each letter.} Fix a letter $y$, and write $y$ also for $\sigma(y)$. Let $B=\{b\in A: yby^{-1}\in A\}$. Let $\rho$ be the action of $S$ on $S/B\sqcup\{\infty\}$, where $\infty$ is a fixed point, and let $\tau$ be the permutation that exchanges the coset $B$ and~$\infty$. For $x\in X$ let $x'=\rho(\sigma(x))$, except that $x'=\rho(\sigma(x))\tau$ if $y=x$, and $x'=\tau\rho(\sigma(x))$ if $y=x^{-1}$. This is a test for $A$. Indeed, let $b$ and $b_1=\sigma(x)b\sigma(x)^{-1}$ be in $A$. If $y=x$, then $b\in B$. If $y=x^{-1}$, then $b_1\in B$. Elements of $B$ fix both points that $\tau$ exchanges, so they commute with $\tau$, and the condition follows. Let $q_y$ be the homomorphism $q$ for this test.
+
+\emph{We have $q_y(T_y)\infty=T_yB$.} Let $c_k\cdots c_1$ be the reduced word of $p(T_y)$, so $c_1=y$. In both cases $y'\infty=yB$. Let $c$ be a letter and $h\in S$ with $p(h)\ne1$ and $p(\sigma(c)h)\neq1$. Since $B\subset N$, the cosets $hB$ and $\sigma(c)hB$ are different from $B$, so they are fixed by $\tau$, and $c'(hB)=\sigma(c)hB$. Since the word is reduced, we get $p(T_y)'\infty=\sigma(p(T_y))B$. Finally $T_y=r(T_y)\sigma(p(T_y))$, and $q_y$ and $\rho$ agree on $r(T_y)\in E_0$.
+
+\step{Conclusion.} Let $A'$ be the subgroup of the $b\in A$ such that $q_y(b)=\rho(b)$ for each letter $y$, where $\rho$ is the action that belongs to~$y$. It contains $E_0$. Let $b\in A'$ and $y$ a letter. Since $b\in N$ commutes with $T_y$ and $\rho(b)$ fixes $\infty$,
+\[T_yB=q_y(T_y)q_y(b)\infty=q_y(b)q_y(T_y)\infty=bT_yB.\]
+So $b=T_y^{-1}bT_y\in B$, that is, $yby^{-1}\in A$. By the definition of a test, applied to $b$ if $y\in X$ and to $yby^{-1}$ otherwise, $q_z(yby^{-1})=\rho(yby^{-1})$ for each letter~$z$. So $A'$ is stable under conjugation by all letters. By induction on the length of $w$ it follows that $g(w)\,b\,\sigma(p(g(w)))^{-1}\in A'$ for all words $w$ and all $b\in A'$. For $s=g(w)\in N$ and $b=1$ this gives $s\in A'\subset A$.
+\end{proof}
+
+\begin{proof}[Proof of Proposition~\ref{fip}]
+Let $p_i:S\to F_i$ be the projections and $N_i=\ker p_i$. There is $t\in S$ that is nontrivial exactly in the coordinate $i$. It commutes with $N_i$, so $N_i$ is finitely generated by Lemma~\ref{kernel}. Let $j\ne i$. The group $p_j(N_i)$ is finitely generated, normal in $F_j$, and nontrivial because $S$ contains an element that is nontrivial exactly in the coordinate~$j$. By Lemma~\ref{normal} it has finite index in $F_j$. The image of $S$ in $F_i\times F_j$ contains $p_i(N_j)\times p_j(N_i)$.
+\end{proof}
+
+\section{Reduction to a term of the lower central series}\label{s:lcs}
+
+\begin{proposition}\label{redlcs}
+To prove Theorem~\ref{pairs}, it is enough to show that $S$ has polynomially bounded Dehn function in the case that $n\ge2$, each $F_i$ has finite rank, and for some $c\geq1$ the copy of $\gamma_{c+1}(F_i)$ lies in $S$ for each~$i$.
+\end{proposition}
+\begin{proof}
+A group with polynomially bounded Dehn function is finitely presented by definition. For $n=0$ the group is trivial, and for $n=1$ it is free of finite rank. Let $n\ge2$. For a set $J$ of indices let $S_i(J)$ be the set of the $i$-th coordinates of the elements of $S$ that have the coordinate $1$ at all $j\in J$. Then $[S_i(J),S_i(J')]\subset S_i(J\cup J')$. Let $N_i$ be the intersection of the groups $S_i(\{j\})$, $j\neq i$. By induction on $k\ge1$, $\gamma_k(N_i)\subset S_i(J)$ for each set $J$ of $k$ indices that does not contain~$i$. If $J$ consists of all indices but $i$, this says that the copy of $\gamma_{n-1}(N_i)$ lies in~$S$. Since the lower central series is decreasing, so does that of $\gamma_{c+1}(N_i)$ for $c=\max(n-2,1)$.
+
+The group $S_i(\{j\})$ is the preimage of the image of $S$ in $F_i\times F_j$ under $x\mapsto(x,1)$. So it has finite index in $F_i$, and so has $N_i$. So $N_i$ is a subgroup of finite index in the image of $S$ in $F_i$, which is finitely generated. Hence $N_i$ is finitely generated. Let $S'$ be the intersection of $S$ with $N_1\times\dots\times N_n$. It has finite index in $S$. By Lemma~\ref{finind} it is enough to treat $S'$, as a subgroup of $N_1\times\dots\times N_n$. It is finitely generated, and its images in the groups $N_i\times N_j$ have finite index, since $S'$ has finite index in~$S$.
 \end{proof}
 
 \section{Graded matrices}\label{s:graded}
@@ -603,6 +687,8 @@ Let $\Good$ be the set of the $x\in U$ that commute with all $e_k$ and satisfy $
 \end{proof}
 
 \subsection{Three factors}
+The next proposition gives rule (H7) of a height model. It is the step that provides the third factor. The finite index on pairs enters through Lemma~\ref{two}.
+
 For matrices let $\ip xy$ be the sum of the products of their entries. Parts of different degrees are orthogonal.
 
 \begin{lemma}\label{Pzero}
@@ -720,6 +806,7 @@ So \texttt{FillsWithin P w k} says that $w$ is a product of at most $k$ conjugat
 
 Lean reports that the theorems depend only on its three standard axioms, which are \texttt{propext}, \texttt{Classical.choice} and \texttt{Quot.sound}. The tool Comparator has compared the two theorems and Lemma~\ref{change} with separate copies of the statements, and has checked the proofs with six proof checkers, two of which are versions of Lean's own kernel. A few general facts are taken from the libraries, such as the Nielsen--Schreier theorem and $[\gamma_p(F),\gamma_q(F)]\subset\gamma_{p+q}(F)$. The formal proof numbers the lower central series from~$0$. The following table lists the main Lean statements for each step. Parts that are easy, or that are proved inside other lemmas, are not listed. All names are in the namespace \texttt{DehnSPF}.
 
+\def\vss{\vskip 0pt plus 1fil minus \maxdimen}% avoids a log error at the page break of longtable
 \begin{center}\small
 \begin{longtable}{ll}
 \toprule
@@ -730,12 +817,6 @@ This paper & Lean \\
 \endfoot
 Lemma~\ref{change} & \texttt{HasPolynomialDehnFunction.presentation} \\
 Lemma~\ref{finind} & \texttt{HasPolynomialDehnFunction.of\_finiteIndex}, \texttt{.prod} \\
-Lemma~\ref{split} & \texttt{split\_factor} \\
-Proposition~\ref{redfull} & \texttt{hasPolynomialDehnFunction\_of\_fullSubdirect} \\
-Proposition~\ref{fip} & \texttt{pairwiseFiniteIndex} \\
-Lemma~\ref{normal} & \texttt{Pairs.finiteIndex\_of\_fg\_normal}, \texttt{Pairs.exists\_cyclicallyReduced} \\
-Lemma~\ref{kernel} & \texttt{Pairs.fg\_ker} \\
-Proposition~\ref{redlcs} & \texttt{hasPolynomialDehnFunction\_of\_nilpotent'} \\
 Lemma~\ref{subst} & \texttt{Homot.subst} \\
 Lemma~\ref{cut} & \texttt{Homot.cut\_iterate} \\
 Proposition~\ref{push} & \texttt{PushData.face}, \texttt{PushData.push} \\
@@ -746,6 +827,12 @@ Lemma~\ref{shifts} & \texttt{HeightModel.exists\_shifts} \\
 Lemma~\ref{near} & \texttt{HeightModel.push\_near} \\
 Proposition~\ref{round} & \texttt{HeightModel.push\_list}, \texttt{HeightModel.round} \\
 Proposition~\ref{bounded} & \texttt{HeightModel.exists\_first\_fill}, \texttt{HeightModel.exists\_bounded\_fill} \\
+Lemma~\ref{split} & \texttt{split\_factor} \\
+Proposition~\ref{redfull} & \texttt{hasPolynomialDehnFunction\_of\_fullSubdirect} \\
+Proposition~\ref{fip} & \texttt{pairwiseFiniteIndex} \\
+Lemma~\ref{normal} & \texttt{Pairs.finiteIndex\_of\_fg\_normal}, \texttt{Pairs.exists\_cyclicallyReduced} \\
+Lemma~\ref{kernel} & \texttt{Pairs.fg\_ker} \\
+Proposition~\ref{redlcs} & \texttt{hasPolynomialDehnFunction\_of\_nilpotent'} \\
 Lemma~\ref{tri} & \texttt{solve}, \texttt{Tri.injective}, \texttt{isPoly\_solve} \\
 Lemma~\ref{log} & \texttt{tri\_ex}, \texttt{exists\_ex\_eq} \\
 Lemma~\ref{comm} & \texttt{comp\_commutator} \\
@@ -773,12 +860,12 @@ Theorem~\ref{main} & \texttt{hasPolynomialDehnFunction} \\
 \end{center}
 
 \subsection*{Use of AI tools}
-This work was done with AI systems: Claude Opus~5.6 by Anthropic (in Claude Code) and GPT-6.3 Astra by OpenAI (in Codex), called Astra below. Astra sketched the pushing argument for abelian quotients, and Claude wrote it out. Starting from that text, Astra found the extension to nilpotent quotients, with powers of commutators as letters and three factors. Claude then gave another proof of the algebraic half, by the matrices of Sections~\ref{s:graded}--\ref{s:three}, which is the one given here, and the proof of Lemma~\ref{kernel}. Astra wrote the first version of the formal statements, and Claude revised them. Claude wrote the Lean proof and the text of this paper, and searched the literature, where Claude Haiku~5.5 read some of the web pages. Separate runs of Astra reviewed the proofs on paper, the formal statements, their relation to the conjecture, and the agreement of this paper with the Lean proof.
+The proof, the Lean formalization and the text were produced by the AI models GPT-6.3 Astra (OpenAI) and Claude Opus~5.6 (Anthropic). Claude Haiku~5.5 (Anthropic) was also used.
 
 \begin{thebibliography}{ABILM2}\small
 \bibitem[ABDDY]{ABDDY} A. Abrams, N. Brady, P. Dani, M. Duchin, R. Young, \emph{Pushing fillings in right-angled Artin groups}, J. Lond. Math. Soc. (2) \textbf{87} (2013), no. 3, 663--688.
 \bibitem[ABILM1]{ABILM1} D. Ascari, F. Bertolotti, G. Italiano, C. Llosa Isenrich, M. Migliorini, \emph{Dehn functions of subgroups of products of free groups. Part I: Uniform upper bounds}, preprint, \href{https://arxiv.org/abs/2406.19860v2}{arXiv:2406.19860v2}, 2025.
-\bibitem[ABILM2]{ABILM2} D. Ascari, F. Bertolotti, G. Italiano, C. Llosa Isenrich, M. Migliorini, \emph{Dehn functions of subgroups of products of free groups. Part II: Precise computations}, preprint, \href{https://arxiv.org/abs/2502.03180}{arXiv:2502.03180}, 2025.
+\bibitem[ABILM2]{ABILM2} D. Ascari, F. Bertolotti, G. Italiano, C. Llosa Isenrich, M. Migliorini, \emph{Dehn functions of subgroups of products of free groups. Part II: Precise computations}, J. Topol. \textbf{19} (2026), no. 4, Article e70113. Also \href{https://arxiv.org/abs/2502.03180}{arXiv:2502.03180}.
 \bibitem[BHMS1]{BHMS1} M. R. Bridson, J. Howie, C. F. Miller III, H. Short, \emph{Subgroups of direct products of limit groups}, Ann. of Math. (2) \textbf{170} (2009), no. 3, 1447--1467.
 \bibitem[BHMS2]{BHMS2} M. R. Bridson, J. Howie, C. F. Miller III, H. Short, \emph{On the finite presentation of subdirect products and the nature of residually free groups}, Amer. J. Math. \textbf{135} (2013), no. 4, 891--933.
 \bibitem[BM]{BM} M. R. Bridson, C. F. Miller III, \emph{Structure and finiteness properties of subdirect products of groups}, Proc. Lond. Math. Soc. (3) \textbf{98} (2009), no. 3, 631--651. Numbers refer to \href{https://arxiv.org/abs/0708.4331}{arXiv:0708.4331}.
